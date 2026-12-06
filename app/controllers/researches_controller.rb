@@ -21,6 +21,15 @@ class ResearchesController < ApplicationController
   end
 
   def edit
+    @research = current_user.researches.find(params[:id])
+  end
+
+  def update
+    @research = current_user.researches.find(params[:id])
+    if @research.update(research_params)
+      redirect_to research_path(@research)
+    else render :edit, status: :unprocessable_entity
+    end
   end
 
   private
