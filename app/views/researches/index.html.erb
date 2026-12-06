@@ -1,2 +1,14 @@
-<h1>Researches#index</h1>
-<p>Find me in app/views/researches/index.html.erb</p>
+<h1>リサーチ一覧</h1>
+
+<% if @researches.empty?%>
+  <p>リサーチはありません。</p>
+<% end %>
+
+<% @researches.each do |research| %>
+  <h2><%= research.title %></h2>
+  <p>依頼者：<%= research.user.name %></p>
+  <p><%= research.body %></p>
+  <p>回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H:%M") %></p>
+  <p><%= research.r_status %></p>
+  <%= link_to "詳細表示", research_path(research) %>
+<% end %>
