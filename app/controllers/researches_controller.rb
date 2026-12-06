@@ -32,6 +32,12 @@ class ResearchesController < ApplicationController
     end
   end
 
+  def destroy
+    research = current_user.researches.find(params[:id])
+    research.destroy
+    redirect_to researches_path, notice: "リサーチを削除しました"
+  end
+
   private
   def research_params
     params.require(:research).permit(:title, :body, :deadline)
