@@ -1,0 +1,11 @@
+<h1>リサーチの新規作成</h1>
+
+<%= form_with model: @research, local: true do |f| %>
+  <h2>リサーチ名</h2>
+  <%= f.text_field :title %>
+  <h2>本文</h2>
+  <%= f.text_area :body %>
+  <h2>回答期限</h2>
+  <%= f.datetime_field :deadline %> <br />
+  <%= f.submit "送信" %>
+<% end %>
