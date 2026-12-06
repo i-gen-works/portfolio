@@ -5,3 +5,5 @@
 <p><%= @research.body %></p>
 <p>回答期限：<%= @research.deadline.strftime("%Y年%m月%d日 %H:%M") %></p>
 <p><%= @research.r_status %></p>
+
+<%= link_to "編集", edit_research_path(@research) %>
