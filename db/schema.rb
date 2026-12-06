@@ -10,7 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_070826) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_084802) do
+  create_table "researches", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.datetime "deadline", null: false
+    t.integer "r_status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_researches_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -25,4 +36,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_070826) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["user_code"], name: "index_users_on_user_code", unique: true
   end
+
+  add_foreign_key "researches", "users"
 end
