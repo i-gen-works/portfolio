@@ -1,2 +1,7 @@
-<h1>Researches#show</h1>
-<p>Find me in app/views/researches/show.html.erb</p>
+<h1>リサーチ詳細</h1>
+
+<h2><%= @research.title %></h2>
+<p>依頼者：<%= @research.user.name %></p>
+<p><%= @research.body %></p>
+<p>回答期限：<%= @research.deadline.strftime("%Y年%m月%d日 %H:%M") %></p>
+<p><%= @research.r_status %></p>
