@@ -13,9 +13,11 @@ class ResearchesController < ApplicationController
     end
   end
   def index
+    @researches = current_user.researches
   end
 
   def show
+    @research = current_user.researches.find(params[:id])
   end
 
   def edit
