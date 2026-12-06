@@ -7,3 +7,4 @@
 <p><%= @research.r_status %></p>
 
 <%= link_to "編集", edit_research_path(@research) %>
+<%= link_to "削除", research_path, data: { turbo_method: :delete, turbo_confirm: "本当に消しますか？" } %>
