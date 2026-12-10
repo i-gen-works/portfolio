@@ -1,0 +1,9 @@
+<h1>回答者の検索結果</h1>
+
+<% if @user.present? %>
+  <p>ユーザコード：<%= @user.user_code %></p>
+  <p>名前：<%= @user.name %></p>
+  <%= button_to "登録", research_research_recipients_path(@research), method: :post, params: { user_id: @user.id} %>
+<% else %>
+  <p>該当するユーザが見つかりませんでした</p>
+<% end %>

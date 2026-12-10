@@ -1,5 +1,16 @@
 Rails.application.routes.draw do
-  resources :researches
+  resources :researches do
+    member do
+      patch :complete
+    end
+
+    resources :research_recipients, only: [ :create, :destroy ] do
+      collection do
+        get :search
+      end
+      resource :answer, only: [ :new, :create ]
+    end
+  end
   devise_for :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

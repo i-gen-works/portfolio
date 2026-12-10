@@ -1,10 +1,123 @@
-<h1>リサーチ詳細</h1>
+<h1>リサーチの詳細</h1>
 
 <h2><%= @research.title %></h2>
-<p>依頼者：<%= @research.user.name %></p>
-<p><%= @research.body %></p>
-<p>回答期限：<%= @research.deadline.strftime("%Y年%m月%d日 %H:%M") %></p>
-<p><%= @research.r_status %></p>
 
-<%= link_to "編集", edit_research_path(@research) %>
-<%= link_to "削除", research_path, data: { turbo_method: :delete, turbo_confirm: "本当に消しますか？" } %>
+<% if @research.user_id == current_user.id %> <%# 依頼者のみ表示 %>
+  <div class="btns">
+    <%= link_to "編集する", edit_research_path(@research) , class: "btn btn-warning" %>
+    <%= link_to "削除する", research_path(@research), data: { turbo_method: :delete, turbo_confirm: "本当に消しますか？" }, class: "btn btn-danger" %>
+    <%= link_to "リサーチ完了", complete_research_path(@research), data: { turbo_method: :patch, turbo_confirm: "リサーチを完了にしますか？"}, class: "btn btn-primary" %>
+  </div>
+<% end %>
+
+<table class="table table-bordered request-table"> <%# 依頼者・回答者双方に表示 %>
+  <tbody>
+    <tr>
+      <th>依頼者</th>
+      <td><%= @research.user.name %></td>
+    </tr>
+    <tr>
+      <th>ユーザコード</th>
+      <td><%= @research.user.user_code %></td>
+    </tr>
+    <tr>
+      <th class="body-table" >本文</th>
+      <td><%= simple_format(@research.body) %></td>
+    </tr>
+    <tr>
+      <th>回答期限</th>
+      <td>
+        <%= @research.deadline.strftime("%Y年%m月%d日 %H:%M") %>
+        <% if @research.deadline < Time.current %>
+          <span class= "badge rounded-pill text-bg-danger">期限超過</span>
+        <% end %>
+      </td>
+    </tr>
+    <tr>
+      <th>リサーチ状況</th>
+      <td>
+        <% if @research.accepting? %>
+          <span class="badge rounded-pill text-bg-primary"><%= @research.r_status_japanese %></span>
+        <% elsif @research.closed? %>
+          <span class="badge rounded-pill text-bg-warning"><%= @research.r_status_japanese %></span>
+        <% else %>
+          <span class="badge rounded-pill text-bg-light"><%= @research.r_status_japanese %></span>
+        <% end %>
+      </td>
+    </tr>
+    <% if @research_recipient.present? %>
+      <tr>
+        <th>回答状況</th>
+        <td>
+          <% if @research_recipient.unanswered? %>
+            <span class="badge rounded-pill text-bg-warning"><%= @research_recipient.rr_status_japanese %></span>
+          <% else %>
+            <span class="badge rounded-pill text-bg-primary"><%= @research_recipient.rr_status_japanese %></span>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<% if @research_recipient.present? %> <%# 回答者のみ表示 %>
+  <%= link_to "回答", new_research_research_recipient_answer_path(@research, @research_recipient), class:"btn btn-warning answer-btn" %>
+<% end %>
+
+<% if @research.user_id == current_user.id %> <%# 依頼者のみ表示 %>
+  <h3>回答状況</h3>
+
+  <div class="table-responsive">
+    <table class="table table-striped answer-table">
+      <thead>
+        <tr>
+          <th>回答者</th>
+          <th>ユーザコード</th>
+          <th>回答状況</th>
+          <th>回答文</th>
+          <th>回答ファイル</th>
+          <th>回答日時</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @research_recipients.each do |research_recipient| %>
+        <tr>
+          <td><%= research_recipient.user.name %></td>
+          <td><%= research_recipient.user.user_code %></td>
+          <td>
+            <% if research_recipient.unanswered? %>
+              <span class= "badge rounded-pill text-bg-warning"><%= research_recipient.rr_status_japanese %></span>
+            <% else %>
+              <span class= "badge rounded-pill text-bg-primary"><%= research_recipient.rr_status_japanese %></span>
+            <% end %>
+          </td>
+          <td><%= research_recipient.answer&.content || "-" %></td>
+          <td>あああ</td>
+          <td><%= research_recipient.answer&.created_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %></td>
+        </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<% if @research.user_id == current_user.id %>
+  <h2>回答者</h2>
+  <%= form_with url: search_research_research_recipients_path(@research), method: :get do |f| %>
+    <%= f.label :user_code, "ユーザコード" %>
+    <%= f.text_field :user_code %>
+    <%= f.submit "検索" %>
+  <% end %>
+
+  <% if @research_recipients.present? %>
+    <% @research_recipients.each do |research_recipient| %>
+      <p>ユーザコード:<%= research_recipient.user.user_code %></p>
+      <p>名前：<%= research_recipient.user.name %></p>
+      <p><%= research_recipient.answer&.content %></p>
+      <p>回答状況：<%= research_recipient.unanswered? ? "未回答" : "回答済" %></p>
+      <%= link_to "回答者解除",research_research_recipient_path(@research, research_recipient), data: { turbo_method: :delete, turbo_confirm: "本当に消しますか？" }  %>
+    <% end %>
+  <% else %>
+      <p>回答者はまだ登録されていません</p>
+  <% end %>
+<% end %>

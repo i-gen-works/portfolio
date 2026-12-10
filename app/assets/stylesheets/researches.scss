@@ -1,0 +1,68 @@
+h1 {
+  margin: 50px 30px;
+  color: gray;
+  font-size: 30px;
+}
+
+// 依頼内容（依頼側）
+h2 {
+  border-left: 10px solid aqua;
+  background-color: azure;
+  padding: 15px 0px 15px 20px;
+  margin-bottom: 30px;
+}
+.btns {
+  text-align: right;
+  margin-top: 50px;
+  margin-right: 10%;
+}
+.btn {
+  font-size: 15px;
+}
+.btn-warning,
+.btn-danger {
+  margin-right: 5px;
+}
+.request-table {
+  width: 80%;
+  margin: 0 auto;
+  margin-top: 10px;
+  vertical-align: middle;
+  font-size: 20px;
+}
+.request-table th {
+  width: 15%;
+  text-align: center;
+  background-color: linen;
+}
+.body-table {
+  height: 200px;
+}
+
+// 回答（依頼側）
+h3{
+  margin-top: 50px;
+  border-left: 5px solid aqua;
+  background-color: azure;
+  padding: 10px 0px 10px 20px;
+}
+.answer-table{
+  width: 90%;
+  margin: 0 auto;
+  margin-top: 20px;
+  vertical-align: middle;
+  font-size: 15px;
+}
+.answer-table th{
+  background-color: linen;
+}
+
+// 回答（回答側）
+.answer-btn{
+  width: 60%;
+  margin: 0 auto;
+  margin: 20px 20% 20px 20%;
+  vertical-align: middle;
+  font-size: 20px;
+}
+

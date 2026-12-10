@@ -10,7 +10,26 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_084802) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_015658) do
+  create_table "answers", force: :cascade do |t|
+    t.integer "research_recipient_id", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["research_recipient_id"], name: "index_answers_on_research_recipient_id"
+  end
+
+  create_table "research_recipients", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "research_id", null: false
+    t.integer "rr_status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["research_id"], name: "index_research_recipients_on_research_id"
+    t.index ["user_id", "research_id"], name: "index_research_recipients_on_user_id_and_research_id", unique: true
+    t.index ["user_id"], name: "index_research_recipients_on_user_id"
+  end
+
   create_table "researches", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "title", null: false
@@ -37,5 +56,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_084802) do
     t.index ["user_code"], name: "index_users_on_user_code", unique: true
   end
 
+  add_foreign_key "answers", "research_recipients"
   add_foreign_key "researches", "users"
 end
