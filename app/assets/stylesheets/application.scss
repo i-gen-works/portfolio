@@ -22,3 +22,36 @@ body {
 .profiler-results {
   display: none;
 }
+
+// ヘッダー
+header {
+  display: flex;
+  justify-content: space-between;
+  background-color: ghostwhite;
+  font-size: 20px;
+}
+header a{
+  text-decoration: none;
+  color: black;
+}
+.header-name {
+  margin: 20px 0 20px 20px;
+}
+.header-ul {
+  display: flex;
+  justify-content: flex-end;
+  list-style: none;
+  margin-top: 20px;
+}
+.header-ul li{
+  margin-right: 30px;
+}
+
+// フッター
+footer {
+  text-align: center;
+  margin-top: 30px;
+  padding: 10px 0;
+  border-top: 0.1px solid gray;
+  color: gray;
+}

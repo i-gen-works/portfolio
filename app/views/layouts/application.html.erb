@@ -26,13 +26,24 @@
   <body>
     <% if user_signed_in? %>
       <header>
-        <ul>
-          <li><%= link_to "リサーチ一覧", researches_path %></li>
-          <li><%= link_to "リサーチ新規作成", new_research_path %></li>
-          <li><%= link_to "ログアウト",  destroy_user_session_path, data: { turbo_method: :delete } %></li>
-        </ul>
+        <div class="header-name">
+          <%= link_to "Simple_Research", researches_path %>
+        </div>
+        <nav>
+          <ul class="header-ul">
+            <li><%= link_to "一覧表示", researches_path %></li>
+            <li><%= link_to "新規作成", new_research_path %></li>
+            <li><%= link_to "ログアウト",  destroy_user_session_path, data: { turbo_method: :delete } %></li>
+          </ul>
+        </nav>
       </header>
     <% end %>
+
     <%= yield %>
+    
+    <footer>
+      <p><small>&copy; 2027 Simple_Research</small></p>
+    </footer>
+    
   </body>
 </html>
