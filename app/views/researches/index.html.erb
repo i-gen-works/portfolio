@@ -1,15 +1,186 @@
 <h1>リサーチ一覧</h1>
 <%= notice %>
 
+<div class="d-flex justify-content-end r-search">
+  <%=form_with method: :get, local: true do |f| %>
+    <%= hidden_field_tag :role, @role %>
+    <%= hidden_field_tag :filter, @filter %>
+    <%= hidden_field_tag :sort, @sort %>
+    <div class= "input-group mb-4">
+      <%= f.text_field :search, class:"form-control", placeholder:"リサーチを検索" %>
+      <%= f.submit "検索", class: "btn btn-outline-secondary"%>
+    </div>
+  <% end %>
+</div>
+
+<ul class="nav nav-tabs nav-fill">
+  <li class="nav-item mt-3">
+    <%= link_to "マイリサーチ一覧", researches_path(role: "requester"), class: "nav-link #{@role == "requester" ? "active" : "" }" %>
+  </li>
+  <li class="nav-item mt-3">
+    <%= link_to "回答依頼一覧", researches_path(role: "respondent"), class: "nav-link #{@role == "respondent" ? "active" : "" }" %>
+  </li>
+</ul>
+
+<div class="radio-btns mt-4">
+  <%= form_with url: researches_path, method: :get do %>
+    <%= hidden_field_tag :role, @role %>
+    <%= hidden_field_tag :sort, @sort %>
+    <%= hidden_field_tag :page, 1 %>
+      <div class="form-check form-check-inline">
+        <%= radio_button_tag :filter, "all", @filter == "all", class: "form-check-input", id: "filter_all", onchange: "this.form.requestSubmit()" %>
+        <%= label_tag "filter_all", "すべてのリサーチを表示", class: "form-check-label" %>
+      </div>
+      <div class="form-check form-check-inline">
+        <%= radio_button_tag :filter, "unfinished", @filter == "unfinished", class: "form-check-input", id: "filter_unfinished", onchange: "this.form.requestSubmit()" %>
+        <%= label_tag "filter_unfinished", "未了のリサーチのみ表示", class: "form-check-label" %>
+      </div>
+      <div class="form-check form-check-inline">
+        <%= radio_button_tag :filter, "completed", @filter == "completed", class: "form-check-input", id: "filter_completed", onchange: "this.form.requestSubmit()" %>
+        <%= label_tag "filter_completed", "完了したリサーチのみ表示", class: "form-check-label" %>
+      </div>
+  <% end %>
+</div>
+
+<div class="btn-sort mt-4">
+  <%= link_to "依頼日が遅い順", researches_path(role: @role, filter: @filter, sort: "created_desc"), class:"btn btn-outline-primary rounded-pill #{@sort == "created_desc" ? "active" : "" }" %>
+  <%= link_to "依頼日が早い順", researches_path(role: @role, filter: @filter, sort: "created_asc"), class:"btn btn-outline-primary rounded-pill #{@sort == "created_asc" ? "active" : "" }" %>
+  <%= link_to "回答期限が早い順", researches_path(role: @role, filter: @filter, sort: "deadline_asc"), class:"btn btn-outline-primary rounded-pill #{@sort == "deadline_asc" ? "active" : "" }" %>
+  <%= link_to "回答期限が遅い順", researches_path(role: @role, filter: @filter, sort: "deadline_desc"), class:"btn btn-outline-primary rounded-pill #{@sort == "deadline_desc" ? "active" : "" }" %>
+</div>
+
 <% if @researches.empty?%>
   <p>リサーチはありません。</p>
 <% end %>
 
-<% @researches.each do |research| %>
-  <h2><%= research.title %></h2>
-  <p>依頼者：<%= research.user.name %></p>
-  <p><%= research.body %></p>
-  <p>回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H:%M") %></p>
-  <p><%= research.r_status %></p>
-  <%= link_to "詳細表示", research_path(research) %>
-<% end %>
+<div class="row" >
+  <% @researches.each do |research| %>
+    <% if research.user_id == current_user.id %> <%# 依頼者側の設定%>
+      <% if research.accepting? %>
+        <div class="c-h col-md-4 mb-3">
+          <div class="card border-primary mt-4 mb-3">
+            <div class="card-header"><%= research.title %></div>
+              <div class="card-body text-primary">
+                <ul>
+                  <li>依頼者：マイリサーチ</li>
+                  <li>回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H時%M分") %>
+                      <% if research.deadline < Time.current %>
+                        <span class="badge rounded-pill text-bg-danger">期限超過</span>
+                      <% end %></li>
+                  <li>リサーチ状況：<span class="badge rounded-pill text-bg-primary"><%= research.r_status_japanese %></span></li>
+                </ul>
+                <%= link_to "詳細表示", research_path(research), class: "btn btn-success"%>
+              </div>
+          </div>
+        </div>
+        <% elsif research.closed? %>
+        <div class="col-md-4 mb-3">
+          <div class="card border-warning mt-4 mb-3">
+            <div class="card-header"><%= research.title %></div>
+              <div class="card-body">
+                <ul>
+                  <li>依頼者：マイリサーチ</li>
+                  <li>回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H時%M分") %>
+                      <% if research.deadline < Time.current %>
+                            <span class="badge rounded-pill text-bg-danger">期限超過</span>
+                      <% end %></li>
+                  <li>リサーチ状況：<span class="badge rounded-pill text-bg-warning"><%= research.r_status_japanese %></span></li>
+                </ul>
+                <%= link_to "詳細表示", research_path(research), class: "btn btn-success"%>
+              </div>
+          </div>
+        </div>
+        <% else %>
+        <div class="col-md-4 mt-4 mb-3">
+          <div class="card border-light mb-3">
+            <div class="card-header"><%= research.title %></div>
+              <div class="card-body">
+                <ul>
+                  <li>依頼者：マイリサーチ</li>
+                  <li>回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H時%M分") %></li>
+                  <li>リサーチ状況：<span class="badge rounded-pill text-bg-light"><%= research.r_status_japanese %></span></li>
+                </ul>
+                <%= link_to "詳細表示", research_path(research), class: "btn btn-success"%>
+              </div>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+    <% if research.user_id != current_user.id%> <%# 回答者側の設定%>
+      <% research_recipient = research.research_recipients.find_by(user_id: current_user.id) %>
+        <% if research_recipient.present? %>
+          <% if research.accepting? %>
+            <div class="col-md-4 mb-3">
+              <div class="card border-primary mt-4 mb-3">
+                <div class="card-header"><%= research.title %></div>
+                  <div class="card-body text-primary">
+                    <ul>
+                      <li>依頼者：<%= research.user.name %></li>
+                      <li>回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H時%M分") %>
+                          <% if research.deadline < Time.current %>
+                            <span class="badge rounded-pill text-bg-danger">期限超過</span>
+                          <% end %></li>
+                      <li>リサーチ状況：<span class="badge rounded-pill text-bg-primary"><%= research.r_status_japanese %></span></li>
+                      <li>回答状況：
+                          <% if research_recipient.unanswered? %>
+                            <span class="badge rounded-pill text-bg-warning"><%= research_recipient.rr_status_japanese %></span>
+                          <% else %>
+                            <span class="badge rounded-pill text-bg-primary"><%= research_recipient.rr_status_japanese %></span>
+                          <% end %></li>
+                    </ul>
+                    <%= link_to "詳細表示", research_path(research), class: "btn btn-success"%>
+                  </div>
+              </div>
+            </div>
+            <% elsif research.closed? %>
+            <div class="col-md-4 mb-3">
+              <div class="card border-warning mt-4 mb-3">
+                <div class="card-header"><%= research.title %></div>
+                  <div class="card-body">
+                    <ul>
+                      <li>依頼者：<%= research.user.name %></li>
+                      <li>回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H時%M分") %>
+                          <% if research.deadline < Time.current %>
+                                <span class="badge rounded-pill text-bg-danger">期限超過</span>
+                          <% end %></li>
+                      <li>リサーチ状況：<span class="badge rounded-pill text-bg-warning"><%= research.r_status_japanese %></span></li>
+                      <li>回答状況：
+                          <% if research_recipient.unanswered? %>
+                            <span class="badge rounded-pill text-bg-warning"><%= research_recipient.rr_status_japanese %></span>
+                          <% else %>
+                            <span class="badge rounded-pill text-bg-primary"><%= research_recipient.rr_status_japanese %></span>
+                          <% end %></li>
+                    </ul>
+                    <%= link_to "詳細表示", research_path(research), class: "btn btn-success"%>
+                  </div>
+              </div>
+            </div>
+            <% else %>
+            <div class="col-md-4 mb-3">
+              <div class="card border-light mt-4 mb-3">
+                <div class="card-header"><%= research.title %></div>
+                  <div class="card-body">
+                    <ul>
+                      <li>依頼者：<%= research.user.name %></li>
+                      <li>回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H時%M分") %></li>
+                      <li>リサーチ状況：<span class="badge rounded-pill text-bg-light"><%= research.r_status_japanese %></span></li>
+                      <li>回答状況：
+                          <% if research_recipient.unanswered? %>
+                            <span class="badge rounded-pill text-bg-warning"><%= research_recipient.rr_status_japanese %></span>
+                          <% else %>
+                            <span class="badge rounded-pill text-bg-primary"><%= research_recipient.rr_status_japanese %></span>
+                          <% end %></li>
+                    </ul>
+                    <%= link_to "詳細表示", research_path(research), class: "btn btn-success"%>
+                  </div>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+    <% end %>
+  <% end %>
+</div>
+
+<div class="d-flex justify-content-center mt-4">
+  <%= paginate @researches, theme: "bootstrap-5" %>
+</div>

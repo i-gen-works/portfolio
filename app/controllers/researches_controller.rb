@@ -16,9 +16,42 @@ class ResearchesController < ApplicationController
     end
   end
   def index
+    @role = params[:role].presence || "requester"
+    @filter = params[:filter].presence || "all"
+    @sort = params[:sort].presence || "created_desc"
+
     @researches = Research.where(id: current_user.researches.select(:id))
                           .or(Research.where(id: current_user.received_researches.select(:id)))
-                          .order(created_at: :desc)
+                          .includes(:user, :research_recipients)
+    if params[:search].present?
+      @researches = @researches.where("title LIKE ? OR body LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%")
+    end
+    case @role
+    when "requester"
+      @researches = @researches.where(user_id: current_user.id)
+    when "respondent"
+      @researches = @researches.where(id: current_user.received_researches.select(:id))
+    end
+
+    case @filter
+    when "unfinished"
+      @researches = @researches.where.not(r_status: :completed)
+    when "completed"
+      @researches = @researches.where(r_status: :completed)
+    end
+
+    case @sort
+    when "created_asc"
+      @researches = @researches.order(created_at: :asc)
+    when "created_desc"
+      @researches = @researches.order(created_at: :desc)
+    when "deadline_asc"
+      @researches = @researches.order(deadline: :asc)
+    when "deadline_desc"
+      @researches = @researches.order(deadline: :desc)
+    end
+
+    @researches = @researches.page(params[:page]).per(6)
   end
 
   def show
@@ -46,7 +79,6 @@ class ResearchesController < ApplicationController
 
   def complete
     @research = current_user.researches.find(params[:id])
-
     if @research.update(r_status: :completed)
       redirect_to research_path(@research)
     else
