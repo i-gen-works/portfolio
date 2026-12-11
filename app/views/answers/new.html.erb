@@ -1,6 +1,6 @@
 <h1>回答フォーム</h1>
 
-<%= form_with model: @answer, url: research_research_recipient_answer_path(@research_recipient.research, @research_recipient), local: true do |f| %>
+<%= form_with model: @answer, url: research_research_recipient_answer_path(@research_recipient.research, @research_recipient), local: true, multipart: true do |f| %>
   <%= f.text_area :content, placeholder:"回答文を入力してください" %>
   <%= f.submit "回答" %>
 <% end %>
