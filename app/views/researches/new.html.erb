@@ -1,12 +1,129 @@
 <h1>リサーチの新規作成</h1>
 
-<%= form_with model: @research, local: true do |f| %>
-  <h2>依頼先</h2>
-  <h2>リサーチ名</h2>
-  <%= f.text_field :title %>
-  <h2>本文</h2>
-  <%= f.text_area :body %>
-  <h2>回答期限</h2>
-  <%= f.datetime_field :deadline %> <br />
-  <%= f.submit "送信" %>
-<% end %>
+<div class="new-form border" >
+  <%# 検索 %>
+  <%= form_with url: search_user_researches_path, method: :get do |f| %>
+    <div class="input-group">
+      <%= f.text_field :user_code,  class: "form-control", id: "title", placeholder: "回答者を検索" %>
+      <% @user_ids.each do |user_id| %>
+        <%= hidden_field_tag "user_ids[]", user_id %>
+      <% end %>
+    <%= f.submit "検索", class:"btn btn-outline-success" %>
+    </div>
+  <% end %>
+
+  <%# 検索結果の表示 %>
+  <% if @user.present? || params[:user_code].present? %>
+    <div class="border border-success mt-4">
+      <% if @user.present? %>
+        <div class="new-search-title text-decoration-underline mt-3">
+          <span>検索結果</span>
+        </div>
+
+        <%# 追加作業 %>
+        <%= form_with url: add_user_researches_path, method: :post, data: { turbo: false } do |f| %>
+          <%= hidden_field_tag :user_id, @user.id %>
+          <% @user_ids.each do |user_id| %>
+            <%= hidden_field_tag "user_ids[]", user_id %>
+          <% end %>
+          <%# 追加ボタン%>
+          <div class="new-search-btn">
+            <%= button_tag type: "submit", class: "btn text-primary border-primary p-1" do %>
+              <i class="bi bi-plus-lg me-2"></i>
+              追加する
+            <% end %>
+          </div>
+        <% end %>
+
+      <%# 検索結果表示テーブル%>
+      <table class="new-table table table-bordered new-search-table mt-1 mb-4">
+        <tbody>
+          <tr>
+            <th>ユーザー名</th>
+            <td><%= @user.name %></td>
+          </tr>
+          <tr>
+            <th>ユーザーコード</th>
+            <td><%= @user.user_code %></td>
+          </tr>
+        </tbody>
+      </table>
+
+  <%# 検索結果がない場合%>
+      <% else %>
+        <span class="text-danger">ユーザーコードが見つかりませんでした。</span>
+      <% end %>  
+    </div>
+  <% end %>
+
+  <%# 回答者一覧 %>
+  <% if @users.present? %>
+    <div class="border border-warning mt-4">
+      <div class="new-search-title text-decoration-underline mt-3">
+        <span>回答者一覧</span><br />
+      </div>
+      <div class="respondent-list">
+        <% @users.each do |user| %>
+          <div class="d-flex border-bottom align-items-center">
+            <%= user.name %><span class="text-muted small">（@<%= user.user_code %>）</span>
+            <%= form_with url: remove_user_researches_path, method: :post, data: { turbo: false } do |f| %>
+              <% @user_ids.each do |user_id| %>
+                <%= hidden_field_tag "user_ids[]", user_id %>
+              <% end %>
+              <%= hidden_field_tag :user_id, user.id %>
+                <%= button_tag type: "submit", class: "btn text-danger" do %>
+                  <i class="bi bi-x-circle"></i>
+                <% end %>
+            <% end %>
+          </div>
+        <% end %> 
+      </div>
+    </div>
+  <% end %>
+
+  <%# リサーチ内容作成 %>
+  <%= form_with model: @research, local: true do |f| %>
+    <div class="form-floating mt-4">
+      <%= f.text_field :title, class: "form-control", id: "title", placeholder: "リサーチ名を入力" %>
+      <%= f.label :title, "リサーチ名" %>
+    </div>
+    <div class="form-floating mt-4">
+      <%= f.text_area :body, class: "form-control new-body-area", id: "body", placeholder: "本文を入力" %>
+      <%= f.label :body, "本文" %>
+    </div>
+    <%= f.label :deadline, "・回答期限を設定", class: "mt-4 text-muted" %><br />
+    <%= f.datetime_field :deadline, class: "new-deadline mt-1 border" %> <br />
+    <div class="new-attached mt-1">
+      <%= f.label :files, "・ファイルを添付", class: "mt-4 text-muted", for: "request-files" %>
+        <div data-controller="file-upload">
+          <div class="file-drop-area mt-1" 
+              data-action="
+              dragover->file-upload#dragOver
+              dragleave->file-upload#dragLeave
+              drop->file-upload#drop"
+          >
+            <i class="bi bi-file-earmark-arrow-up fs-1"></i>
+            <p>ファイルをドラッグ＆ドロップ</p>
+            <p class="text-muted small">または</p>
+            <div class="new-file-field mt-4 mb-4">
+              <%= f.file_field :files,
+                  class: "d-none",
+                  multiple: true,
+                  id: "request-files",
+                  data: { action: "change->file-upload#select" } %>
+              <label for="request-files" class="btn btn-outline-secondary">
+                <i class="bi bi-file-earmark-text"></i>
+                ファイルを選択
+              </label>
+            </div>
+          </div>
+          <div class ="mt-2" data-file-upload-target="fileList"></div>
+        </div>
+    </div>
+
+    <% @user_ids.each do |user_id| %>
+      <%= hidden_field_tag "user_ids[]", user_id %>
+    <% end %>
+    <%= f.submit "送信", class: "new-submit btn btn-warning mt-4" %>
+  <% end %>
+</div>

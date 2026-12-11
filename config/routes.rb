@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
   resources :researches do
+    collection do
+      get :search_user
+      post :add_user
+      post :remove_user
+    end
     member do
       patch :complete
     end

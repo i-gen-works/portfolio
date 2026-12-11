@@ -5,13 +5,22 @@ class ResearchesController < ApplicationController
   before_action :owner_permissions, only: [ :edit, :update, :destroy ]
   def new
     @research = Research.new
+    @user_ids = []
+    @users = []
+    @user = nil
   end
 
   def create
+    @user_ids = params.permit(user_ids: [])[:user_ids] || []
     @research = current_user.researches.new(research_params)
     if @research.save
+      @user_ids.each do |user_id|
+        @research.research_recipients.create(user_id: user_id)
+      end
       redirect_to researches_path
     else
+      @users = User.where(id: @user_ids)
+      @user = nil
       render :new, status: :unprocessable_entity
     end
   end
@@ -86,9 +95,52 @@ class ResearchesController < ApplicationController
     end
   end
 
+  def search_user
+    @research = Research.new
+    @user_ids = params.permit(user_ids: [])[:user_ids] || []
+    @users = User.where(id: @user_ids)
+
+    @user = User.find_by(user_code: params[:user_code]) if params[:user_code].present?
+
+    render :new
+  end
+
+  def add_user
+    @research = Research.new
+
+    @user_ids = params.permit(user_ids: [])[:user_ids] || []
+    @users = User.where(id: @user_ids)
+    @user = User.find_by(id: params[:user_id])
+
+    unless @user
+      flash.now[:alert] = "ユーザーが見つかりませんでした"
+      render :new
+      return
+    end
+
+    unless @user_ids.include?(@user.id.to_s)
+      @user_ids << @user.id.to_s
+    end
+
+    @users = User.where(id: @user_ids)
+    render :new
+  end
+
+  def remove_user
+    @research = Research.new
+    @user_ids = params.permit(user_ids: [])[:user_ids] || []
+    @user_id = params[:user_id]
+
+    @user_ids.delete(@user_id)
+
+    @users = User.where(id: @user_ids)
+
+    render :new
+  end
+
   private
   def research_params
-    params.require(:research).permit(:title, :body, :deadline)
+    params.require(:research).permit(:title, :body, :deadline, files: [])
   end
 
   def set_research

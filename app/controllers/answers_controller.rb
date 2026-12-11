@@ -23,7 +23,7 @@ class AnswersController < ApplicationController
 
   private
   def answer_params
-    params.require(:answer).permit(:content)
+    params.require(:answer).permit(:content, files: [])
   end
 
   def set_research_recipient
