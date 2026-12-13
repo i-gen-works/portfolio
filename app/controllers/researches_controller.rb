@@ -1,10 +1,12 @@
 class ResearchesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_research, only: [ :show, :edit, :update, :destroy ]
+  before_action :set_research, only: [ :show, :edit, :update, :destroy, :remove_file ]
   before_action :access_permissions, only: [ :show ]
-  before_action :owner_permissions, only: [ :edit, :update, :destroy ]
+  before_action :owner_permissions, only: [ :edit, :update, :destroy, :remove_file ]
   def new
     @research = Research.new
+    @answered_user_ids = []
+    
     @user_ids = []
     @users = []
     @user = nil
@@ -72,12 +74,34 @@ class ResearchesController < ApplicationController
   end
 
   def edit
+    @user_ids = @research.research_recipients.pluck(:user_id)
+    @users = User.where(id: @user_ids)
+    @user = nil
+    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
   end
 
   def update
-    if @research.update(research_params)
+    @user_ids = params.permit(user_ids: [])[:user_ids] || []
+
+    if @research.update(research_params.except(:files))
+
+      if research_params[:files].present?
+        @research.files.attach(research_params[:files].reject(&:blank?))
+      end
+
+      @research.research_recipients.where.not(user_id: @user_ids).destroy_all # 回答一覧にないuser_idを削除
+
+      @user_ids.each do |user_id|
+        @research.research_recipients.find_or_create_by(user_id: user_id) # 回答者の再登録、または、新規登録
+      end
+
       redirect_to research_path(@research)
-    else render :edit, status: :unprocessable_entity
+
+    else
+      @user_ids = @research.research_recipients.pluck(:user_id)
+      @users = User.where(id: @user_ids)
+      @user =nil
+      render :edit, status: :unprocessable_entity
     end
   end
 
@@ -96,17 +120,26 @@ class ResearchesController < ApplicationController
   end
 
   def search_user
-    @research = Research.new
+    @research = params[:id].present? ? current_user.researches.find(params[:id]) : Research.new
+    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
+
+    # 回答者一覧からユーザーを削除しないための処理
     @user_ids = params.permit(user_ids: [])[:user_ids] || []
     @users = User.where(id: @user_ids)
 
     @user = User.find_by(user_code: params[:user_code]) if params[:user_code].present?
 
-    render :new
+    # 新規作成・編集画面の返り先
+    if @research.persisted?
+      render :edit
+    else
+      render :new
+    end
   end
 
   def add_user
-    @research = Research.new
+    @research = params[:id].present? ? current_user.researches.find(params[:id]) : Research.new
+    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
 
     @user_ids = params.permit(user_ids: [])[:user_ids] || []
     @users = User.where(id: @user_ids)
@@ -127,15 +160,29 @@ class ResearchesController < ApplicationController
   end
 
   def remove_user
-    @research = Research.new
+    @research = params[:id].present? ? current_user.researches.find(params[:id]) : Research.new
+    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
+
     @user_ids = params.permit(user_ids: [])[:user_ids] || []
     @user_id = params[:user_id]
 
-    @user_ids.delete(@user_id)
+    @user_ids.delete(@user_id) # 指定ユーザーを削除
+    @users = User.where(id: @user_ids) # @usersを再定義
+    @user = nil
 
-    @users = User.where(id: @user_ids)
+    # 新規作成・編集画面の返り先
+    if @research.persisted?
+      render :edit
+    else
+      render :new
+    end
+  end
 
-    render :new
+  def remove_file
+    file = @research.files.find(params[:file_id])
+    file.purge
+
+    redirect_to edit_research_path(@research)
   end
 
   private
