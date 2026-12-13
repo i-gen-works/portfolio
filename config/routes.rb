@@ -7,6 +7,7 @@ Rails.application.routes.draw do
     end
     member do
       patch :complete
+      delete :remove_file
     end
 
     resources :research_recipients, only: [ :create, :destroy ] do
