@@ -1,4 +1,4 @@
-h1 {
+.page-title {
   margin: 50px 30px;
   color: gray;
   font-size: 20px;
@@ -6,7 +6,6 @@ h1 {
 // 一覧画面
 .nav {
   font-weight: bold;
-
   margin-right: auto;
   margin-left: auto;
 }
@@ -30,46 +29,54 @@ h1 {
   line-height: 3;
 }
 // 詳細画面・依頼内容（依頼側）
-h2 {
-  border-left: 10px solid aqua;
-  background-color: azure;
+.show-title {
+  border-left: 20px solid #6495ED;
+  background-color: #F0F8FF;
   padding: 15px 0px 15px 20px;
   margin-bottom: 30px;
 }
-.btns {
+.show-btns {
   text-align: right;
   margin-top: 50px;
   margin-right: 10%;
 }
-.btn {
-  font-size: 15px;
-}
-.btn-warning,
-.btn-danger {
-  margin-right: 5px;
-}
-.request-table {
+.show-request-table {
   width: 80%;
   margin: 0 auto;
   margin-top: 10px;
   vertical-align: middle;
   font-size: 20px;
 }
-.request-table th {
+.show-request-table th {
   width: 15%;
   text-align: center;
-  background-color: linen;
+  background-color: #FAF0E6;
 }
-.body-table {
+.show-request-table td{
+  font-family: serif;
+}
+.show-table-body {
   height: 200px;
+}
+.show-files {
+  padding: 10px;
 }
 
 // 詳細画面・回答（依頼側）
-h3{
+.show-list-title{
   margin-top: 50px;
-  border-left: 5px solid aqua;
-  background-color: azure;
+  border-left: 20px solid #6495ED;
+  background-color: #F0F8FF;
   padding: 10px 0px 10px 20px;
+}
+.show-dl-btn {
+  text-align: right;
+  margin-right: 5%;
+}
+.show-progress-area {
+  width: 80%;
+  margin-right: auto;
+  margin-left: auto;
 }
 .answer-table{
   width: 90%;
@@ -83,11 +90,29 @@ h3{
 }
 
 // 回答（回答側）
-.answer-btn{
-  width: 60%;
-  margin: 20px auto;
-  vertical-align: middle;
+.show-recipient-confirm-btn {
+  text-align: right;
+  margin-right: 10%;
+}
+.show-answer-btn{
+  width: 80%;
+  margin-left: 10%;
+  letter-spacing: 3px;
+}
+
+// 回答（回答画面）
+#answer {
+  height: 150px;
+  width: 80%;
+  margin-right: auto;
+  margin-left: auto;
+}
+.answer-submit {
+  width: 80%;
+  margin-right: 10%;
+  margin-left: 10%;
   font-size: 20px;
+  letter-spacing: 3px;
 }
 
 // 新規作成画面
@@ -129,7 +154,7 @@ h3{
 #body {
   height: 250px;
 }
-.new-attached {
+.attached-area {
   width: 50%;
   margin-right: auto;
   margin-left: auto;
@@ -140,9 +165,6 @@ h3{
   background-color: #fff;
   border: 2px dashed gray;
   border-radius: 10px;
-}
-.file-drop-area:hover {
-  background-color: #f8f9fa;
 }
 .new-file-field {
   text-align: center;
@@ -157,6 +179,5 @@ h3{
 }
 .new-submit {
   width: 100%;
-  font-weight: bold;
   font-size: 20px;
 }

@@ -5,16 +5,27 @@ Rails.application.routes.draw do
       post :add_user
       post :remove_user
     end
+
     member do
       patch :complete
       delete :remove_file
+      get :download_files
     end
 
     resources :research_recipients, only: [ :create, :destroy ] do
       collection do
         get :search
       end
-      resource :answer, only: [ :new, :create ]
+
+      member do
+        patch :confirm
+      end
+
+      resource :answer, only: [ :new, :create ] do
+        member do
+          patch :confirm
+        end
+      end
     end
   end
   devise_for :users

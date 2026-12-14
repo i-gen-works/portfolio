@@ -122,7 +122,7 @@
     </div>
     <%= f.label :deadline, "・回答期限を設定", class: "mt-4 text-muted" %><br />
     <%= f.datetime_field :deadline, class: "new-deadline mt-1 border" %> <br />
-    <div class="new-attached mt-1">
+    <div class="attached-area mt-1">
       <%= f.label :files, "・ファイルを添付", class: "mt-4 text-muted", for: "request-files" %>
         <div data-controller="file-upload">
           <div class="file-drop-area mt-1" 
@@ -171,6 +171,6 @@
 <% end %>
 
 
-    <%= f.submit @research.persisted? ? "編集する" : "送信する", class: "new-submit btn btn-warning mt-4" %>
+    <%= f.submit @research.persisted? ? "編集する" : "送信する", class: "btn btn-warning mt-4 fw-bold new-submit" %>
   <% end %>
 </div>
