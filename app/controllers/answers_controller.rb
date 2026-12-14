@@ -21,6 +21,22 @@ class AnswersController < ApplicationController
     end
   end
 
+  def confirm
+    @research = current_user.researches.find(params[:research_id])
+    @research_recipient = @research.research_recipients.find(params[:research_recipient_id])
+    @answer = @research_recipient.answer
+
+    if @answer.nil?
+      redirect_to research_path(@research)
+    end
+
+    if @answer.confirmed_at.nil?
+      @answer.update!(confirmed_at: Time.current)
+    end
+
+    redirect_to research_path(@research), notice: "#{@research_recipient.user.name}さんの回答を確認しました"
+  end
+
   private
   def answer_params
     params.require(:answer).permit(:content, files: [])

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_043504) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120214) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -44,6 +44,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_043504) do
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "confirmed_at"
     t.index ["research_recipient_id"], name: "index_answers_on_research_recipient_id"
   end
 
@@ -53,6 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_043504) do
     t.integer "rr_status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "confirmed_at"
     t.index ["research_id"], name: "index_research_recipients_on_research_id"
     t.index ["user_id", "research_id"], name: "index_research_recipients_on_user_id_and_research_id", unique: true
     t.index ["user_id"], name: "index_research_recipients_on_user_id"

@@ -27,4 +27,17 @@ class ResearchRecipientsController < ApplicationController
     @research_recipient.destroy
     redirect_to research_path(@research)
   end
+
+  def confirm
+    @research_recipient = current_user.research_recipients.find_by!(
+      id: params[:id],
+      research_id: params[:research_id]
+    )
+
+    if @research_recipient.confirmed_at.nil?
+      @research_recipient.update!(confirmed_at: Time.current)
+    end
+
+    redirect_to research_path(@research_recipient.research), notice: "確認ボタンが押されました"
+  end
 end

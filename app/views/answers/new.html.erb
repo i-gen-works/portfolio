@@ -1,6 +1,47 @@
-<h1>回答フォーム</h1>
+<h1 class="page-title">回答フォーム</h1>
 
-<%= form_with model: @answer, url: research_research_recipient_answer_path(@research_recipient.research, @research_recipient), local: true, multipart: true do |f| %>
-  <%= f.text_area :content, placeholder:"回答文を入力してください" %>
-  <%= f.submit "回答" %>
+<%# 回答フォーム %>
+<%= form_with model: @answer,
+    url: research_research_recipient_answer_path(@research_recipient.research, @research_recipient),
+    local: true,
+    multipart: true do |f| 
+%>
+
+  <%# 回答本文 %>
+  <div class="form-floating mt-4">
+    <%= f.text_area :content, class: "form-control answer-content", id: "answer-content", placeholder: "回答を入力（100文字以内）" %>
+    <%= f.label :content, "回答（100文字以内）", for: "answer-content" %>
+  </div>
+
+  <%# ファイルの添付 %>
+  <div class="attached-area mt-1">
+    <%= f.label :files, "・ファイルを添付", class: "mt-4 text-muted", for: "answer-files" %>
+    <div data-controller="file-upload">
+      <div class="file-drop-area mt-1" 
+          data-action="
+          dragover->file-upload#dragOver
+          dragleave->file-upload#dragLeave
+          drop->file-upload#drop"
+      >
+        <i class="bi bi-file-earmark-arrow-up fs-1"></i>
+        <p>ファイルをドラッグ＆ドロップ</p>
+        <p class="text-muted small">または</p>
+        <div class="new-file-field mt-4 mb-4">
+          <%= f.file_field :files,
+              class: "d-none",
+              multiple: true,
+              id: "answer-files",
+              data: { action: "change->file-upload#select" } %>
+          <label for="answer-files" class="btn btn-outline-secondary">
+            <i class="bi bi-file-earmark-text"></i>
+            ファイルを選択
+          </label> 
+        </div>
+      </div>
+      <div class="mt-2" data-file-upload-target="fileList"></div>
+    </div>
+  </div>
+
+  <%# 回答ボタン %>
+  <%= f.submit "回答する", class: "btn btn-warning mt-4 fw-bold answer-submit" %>
 <% end %>

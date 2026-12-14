@@ -1,3 +1,4 @@
+require "zip"
 class ResearchesController < ApplicationController
   before_action :authenticate_user!
   before_action :set_research, only: [ :show, :edit, :update, :destroy, :remove_file ]
@@ -6,7 +7,6 @@ class ResearchesController < ApplicationController
   def new
     @research = Research.new
     @answered_user_ids = []
-    
     @user_ids = []
     @users = []
     @user = nil
@@ -71,6 +71,21 @@ class ResearchesController < ApplicationController
     else
       @research_recipient = @research.research_recipients.find_by(user_id: current_user.id)
     end
+
+    # 回答率の取得
+    @recipient_count = @research.research_recipients.count
+    @answered_count =@research.research_recipients.answered.count
+
+    @answer_rate = if @recipient_count.zero?
+      0
+    else
+      (@answered_count.to_f / @recipient_count * 100).round
+    end
+
+    # 添付ファイルの確認
+    @has_answer_files = @research.research_recipients.answered.any? do |recipient|
+      recipient.answer&.files&.attached?
+    end
   end
 
   def edit
@@ -82,6 +97,7 @@ class ResearchesController < ApplicationController
 
   def update
     @user_ids = params.permit(user_ids: [])[:user_ids] || []
+    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
 
     if @research.update(research_params.except(:files))
 
@@ -113,9 +129,9 @@ class ResearchesController < ApplicationController
   def complete
     @research = current_user.researches.find(params[:id])
     if @research.update(r_status: :completed)
-      redirect_to research_path(@research)
+      redirect_to research_path(@research), notice: "リサーチを完了しました"
     else
-      redirect_to research_path(@research)
+      redirect_to research_path(@research), alert: @research.errors.full_messages.join("、")
     end
   end
 
@@ -185,6 +201,29 @@ class ResearchesController < ApplicationController
     redirect_to edit_research_path(@research)
   end
 
+  def download_files
+    @research = current_user.researches.find(params[:id])
+    @recipients = @research.research_recipients.answered
+
+    zip_data = Zip::OutputStream.write_buffer do |zip|
+      @recipients.each do |recipient|
+        answer = recipient.answer
+
+        next unless answer&.files&.attached?
+
+        answer.files.each do |file|
+          zip.put_next_entry("#{recipient.user.id}/#{file.id}_#{file.filename}")
+          zip.write(file.download)
+        end
+      end
+    end
+
+    send_data zip_data.string,
+      filename: "research_#{@research.id}.zip",
+      type: "application/zip",
+      disposition: "attachment"
+  end
+
   private
   def research_params
     params.require(:research).permit(:title, :body, :deadline, files: [])
@@ -194,13 +233,13 @@ class ResearchesController < ApplicationController
     @research = Research.find(params[:id])
   end
 
-  def access_permissions
+  def access_permissions # 登録ユーザー以外のアクセスを拒否
     unless @research.user_id == current_user.id || @research.research_recipients.exists?(user_id: current_user.id)
       raise ActiveRecord::RecordNotFound
     end
   end
 
-  def owner_permissions
+  def owner_permissions # 依頼者以外のアクセスを拒否
     unless @research.user_id == current_user.id
       raise ActiveRecord::RecordNotFound
     end
