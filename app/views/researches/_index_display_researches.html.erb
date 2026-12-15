@@ -1,0 +1,71 @@
+<% if @researches.empty?%>
+  <p>リサーチはありません。</p>
+<% end %>
+
+<div class="row" >
+  <% @researches.each do |research| %>
+    <% research_recipient = @research_recipients[research.id] %>
+      <div class="c-h col-md-4 mb-3">
+        <div class="<%= class_names(
+          "card mt-4 mb-3", 
+          "border-primary": research.accepting?,
+          "border-warning": research.closed?,
+          "border-secondary": research.completed?
+        )%>">
+
+          <div class="card-header"><%= research.title %></div>
+            
+            <div class="card-body mt-3">
+              <ul>
+                <li>
+                  依頼者：
+                  <%= research.user_id == current_user.id ? "マイリサーチ" : research.user.name %>
+                </li>
+
+                <li>依頼日：<%= research.created_at.strftime("%Y年%m月%d日 %H時%M分") %></li>
+                
+                <li>
+                  回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H時%M分") %>
+                  <%# 回答期限を過ぎている場合「期限超過」と表示 %>
+                  <% if research.deadline < Time.current %>
+                    <span class="border border-danger text-danger rounded-pill p-1">期限超過</span>
+                  <% end %>
+                </li>
+                
+                <li>
+                  リサーチ状況：
+                  <span class="<%= class_names(
+                    "border rounded-pill p-1",
+                    "border-primary text-primary": research.accepting?,
+                    "border-warning text-warning": research.closed?,
+                    "border-secondary text-secondary": research.completed?,
+                    ) %>">
+                    <%= research.r_status_japanese %>
+                  </span>
+                </li>
+
+                <%# 回答者側のみ表示 %>
+                <% if current_user.id != research.user_id && research_recipient.present? %>
+                  <li>
+                    回答状況：
+                    <% if research_recipient.unanswered? %>
+                      <span class="border border-danger text-danger rounded-pill p-1">
+                        <%= research_recipient.rr_status_japanese %>
+                      </span>
+                    <% else %>
+                      <span class="border border-primary text-primary rounded-pill p-1">
+                        <%= research_recipient.rr_status_japanese %>
+                      </span>
+                    <% end %>
+                  </li>
+                <% end %>
+              </ul>
+              
+              <div class="index-show-btn">
+                <%= link_to "詳細表示", research_path(research), class: "btn btn-success index-btn-success"%>
+              </div>
+            </div>
+        </div>
+      </div>
+  <% end %>
+</div>

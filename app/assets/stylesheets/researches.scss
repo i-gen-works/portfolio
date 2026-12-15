@@ -28,6 +28,12 @@
 .card-body {
   line-height: 3;
 }
+.index-show-btn {
+  text-align: center;
+}
+.index-btn-success {
+  width: 100%;
+}
 // 詳細画面・依頼内容（依頼側）
 .show-title {
   border-left: 20px solid #6495ED;
@@ -79,7 +85,7 @@
   margin-left: auto;
 }
 .answer-table{
-  width: 90%;
+  width: 100%;
   margin: 0 auto;
   margin-top: 20px;
   vertical-align: middle;

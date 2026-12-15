@@ -34,6 +34,9 @@ class ResearchesController < ApplicationController
     @researches = Research.where(id: current_user.researches.select(:id))
                           .or(Research.where(id: current_user.received_researches.select(:id)))
                           .includes(:user, :research_recipients)
+
+    @research_recipients = current_user.research_recipients.index_by(&:research_id)
+
     if params[:search].present?
       @researches = @researches.where("title LIKE ? OR body LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%")
     end
@@ -62,7 +65,7 @@ class ResearchesController < ApplicationController
       @researches = @researches.order(deadline: :desc)
     end
 
-    @researches = @researches.page(params[:page]).per(6)
+    @researches = @researches.page(params[:page]).per(3)
   end
 
   def show
@@ -163,7 +166,7 @@ class ResearchesController < ApplicationController
 
     unless @user
       flash.now[:alert] = "ユーザーが見つかりませんでした"
-      render :new
+      render @research.persisted? ? :edit : :new
       return
     end
 
@@ -172,7 +175,7 @@ class ResearchesController < ApplicationController
     end
 
     @users = User.where(id: @user_ids)
-    render :new
+    render @research.persisted? ? :edit : :new
   end
 
   def remove_user

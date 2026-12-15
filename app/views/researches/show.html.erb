@@ -73,7 +73,10 @@
       <td>
         <% if @research.files.attached? %>
           <% @research.files.each do |file| %>
-            <%= link_to file.filename.to_s, rails_blob_path(file, disposition: :attachment), class: "p-1" %>
+            <%= link_to file.filename.to_s,
+                rails_blob_path(file, disposition: :attachment),
+                class: "p-1"
+            %>
           <% end %>
         <% else %>
           添付ファイルなし
@@ -312,7 +315,7 @@
             <%= @research_recipient.answer&.created_at&.strftime("%Y年%m月%d日 %H時%M分") || "未回答" %>
           </td>
           <td>
-            <%= @research_recipient.answer.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %>
+            <%= @research_recipient.answer&.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %>
           </td>
         </tr>
       </tbody>
