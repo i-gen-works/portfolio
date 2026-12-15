@@ -1,0 +1,7 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  sent_at: 2026-12-15 18:52:41
+
+two:
+  sent_at: 2026-12-15 18:52:41

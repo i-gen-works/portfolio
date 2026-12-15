@@ -9,7 +9,8 @@
     <%= link_to edit_research_path(@research), 
         class: class_names(
           "btn btn-outline-success me-2",
-          disabled: @research.deadline < Time.current || @research.completed?
+          disabled: !@research.draft? &&
+            (@research.deadline < Time.current || @research.completed?)
         ) do 
     %>
       <i class="bi bi-pencil-square"></i>

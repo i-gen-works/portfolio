@@ -1,9 +1,10 @@
 require "zip"
 class ResearchesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_research, only: [ :show, :edit, :update, :destroy, :remove_file ]
-  before_action :access_permissions, only: [ :show ]
+  before_action :set_research, only: [ :show, :edit, :update, :destroy, :remove_file, :download_files ]
+  before_action :access_permissions, only: [ :show, :download_files ]
   before_action :owner_permissions, only: [ :edit, :update, :destroy, :remove_file ]
+
   def new
     @research = Research.new
     @answered_user_ids = []
@@ -15,6 +16,14 @@ class ResearchesController < ApplicationController
   def create
     @user_ids = params.permit(user_ids: [])[:user_ids] || []
     @research = current_user.researches.new(research_params)
+
+    if params[:draft].present? # 下書き保存の場合の処理
+      @research.r_status = :draft
+    else # 送信の場合の処理
+      @research.r_status = :accepting
+      @research.sent_at = Time.current
+    end
+
     if @research.save
       @user_ids.each do |user_id|
         @research.research_recipients.create(user_id: user_id)
@@ -45,6 +54,8 @@ class ResearchesController < ApplicationController
       @researches = @researches.where(user_id: current_user.id)
     when "respondent"
       @researches = @researches.where(id: current_user.received_researches.select(:id))
+    when "draft"
+      @researches = current_user.researches.where(r_status: :draft)
     end
 
     case @filter
@@ -101,6 +112,12 @@ class ResearchesController < ApplicationController
   def update
     @user_ids = params.permit(user_ids: [])[:user_ids] || []
     @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
+
+    # 下書きの送信処理
+    if @research.draft? && params[:send].present?
+      @research.r_status = :accepting
+      @research.sent_at = Time.current
+    end
 
     if @research.update(research_params.except(:files))
 
@@ -237,7 +254,12 @@ class ResearchesController < ApplicationController
   end
 
   def access_permissions # 登録ユーザー以外のアクセスを拒否
-    unless @research.user_id == current_user.id || @research.research_recipients.exists?(user_id: current_user.id)
+    if @research.draft? && @research.user_id != current_user.index
+      raise ActiveRecord::RecordNotFound
+    end
+
+    unless @research.user_id == current_user.id ||
+      @research.research_recipients.exists?(user_id: current_user.id)
       raise ActiveRecord::RecordNotFound
     end
   end
@@ -247,4 +269,6 @@ class ResearchesController < ApplicationController
       raise ActiveRecord::RecordNotFound
     end
   end
+
+
 end
