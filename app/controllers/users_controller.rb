@@ -9,12 +9,22 @@ class UsersController < ApplicationController
   end
 
   def update
+    if @user.update(user_params)
+      redirect_to user_path(@user), notice: "アカウント情報を更新しました"
+    else
+      render :edit, status: :unprocessable_entity
+    end
   end
 
   private
 
   def set_user
-    @user = User.find(params[:id])
+    @user = current_user
+
+    # ログインユーザー以外のアクセスを禁止
+    unless @user.id.to_s == params[:id]
+      raise ActiveRecord::RecordNotFound
+    end
   end
 
   def user_params

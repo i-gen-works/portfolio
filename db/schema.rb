@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_095241) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_122325) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,19 +39,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_095241) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "add_sent_at_to_researches", force: :cascade do |t|
-    t.datetime "sent_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
   create_table "answers", force: :cascade do |t|
     t.integer "research_recipient_id", null: false
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "confirmed_at"
-    t.index ["research_recipient_id"], name: "index_answers_on_research_recipient_id"
+    t.index ["research_recipient_id"], name: "index_answers_on_research_recipient_id", unique: true
   end
 
   create_table "research_recipients", force: :cascade do |t|
@@ -69,11 +63,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_095241) do
   create_table "researches", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "title", null: false
-    t.text "body", null: false
-    t.datetime "deadline", null: false
-    t.integer "r_status", default: 0, null: false
+    t.text "body"
+    t.datetime "deadline"
+    t.integer "r_status", default: 3, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "sent_at"
     t.index ["user_id"], name: "index_researches_on_user_id"
   end
 
@@ -95,5 +90,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_095241) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "answers", "research_recipients"
+  add_foreign_key "research_recipients", "researches"
+  add_foreign_key "research_recipients", "users"
   add_foreign_key "researches", "users"
 end

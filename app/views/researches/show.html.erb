@@ -25,12 +25,12 @@
       削除
     <% end %>
 
-    <%# リサーチ完了の場合は無効化 %>
+    <%# リサーチ完了、または、下書きの場合は無効化 %>
     <%= link_to complete_research_path(@research),
         data: { turbo_method: :patch, turbo_confirm: "本当にリサーチを完了にしますか？" },
         class: class_names(
           "btn btn-outline-primary",
-          disabled: @research.completed?
+          disabled: @research.completed? || @research.draft?
         ) do
     %>
       <i class="bi bi-door-closed"></i>
@@ -67,7 +67,7 @@
     </tr>
     <tr>
       <th class="show-table-body" >本文</th>
-      <td><%= simple_format(@research.body) %></td>
+      <td><%= simple_format(@research.body.presence || "未入力") %></td>
     </tr>
     <tr>
       <th>添付ファイル</th>
@@ -91,10 +91,14 @@
       </td>
     </tr>
     <tr>
-      <th>回答期限</th> <%# 回答期限を過ぎている場合「期限超過」と表示 %>
+      <th>回答期限</th>
       <td>
-        <%= @research.deadline.strftime("%Y年%m月%d日 %H時%M分") %>
-        <% if @research.deadline < Time.current && !@research.completed? %>
+        <%= @research.deadline&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %>
+        
+        <%# 回答期限を過ぎている場合「期限超過」と表示 %>
+        <% if @research.deadline.present? &&
+              @research.deadline <= Time.current &&
+              !@research.completed? %>
           <span class="border border-danger text-danger rounded-pill p-1 small">期限超過</span>
         <% end %>
       </td>

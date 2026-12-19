@@ -1,0 +1,39 @@
+ja:
+  activerecord:
+    models:
+      user: ユーザー
+      research: リサーチ
+      research_recipient: 回答者
+      answer: 回答
+
+    attributes:
+      user:
+        name: ユーザー名
+        email: メールアドレス
+        user_code: ユーザーコード
+        password: パスワード
+        password_confirmation: パスワード（確認用）
+        current_password: 現在のパスワード
+
+      research:
+        title: タイトル
+        body: 依頼本文
+        deadline: 回答期限
+        r_status: リサーチステータス
+        sent_at: 送信日時
+        files: 添付ファイル
+
+      research_recipient:
+        user: ユーザー
+        user_id: ユーザー
+        research: リサーチ
+        research_id: リサーチ
+        rr_status: 回答ステータス
+        confirmed_at: 確認日時
+    
+      answer:
+        research_recipient: 回答者
+        research_recipient_id: 回答者
+        content: 回答内容
+        confirmed_at: 確認日時
+        files: 添付ファイル

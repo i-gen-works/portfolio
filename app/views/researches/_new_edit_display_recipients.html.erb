@@ -1,0 +1,137 @@
+<%= turbo_frame_tag "recipient_form" do %>
+  <%# エラーメッセージ %>
+  <% if @recipient_error.present? %>
+    <div class="alert alert-danger mt-3" role="alert">
+      <%= @recipient_error %>
+    </div>
+  <% end %>
+
+  <% unless @recipient_form_disabled %>
+
+    <%# 検索フォーム %>
+    <%= form_with url: search_user_researches_path, method: :get do |f| %>
+
+      <%# 編集画面の場合そのリサーチIDを保持 %>
+      <% if @research.persisted? %>
+        <%= hidden_field_tag :id, @research.id %>
+      <% end %>
+
+      <div class="input-group">
+        <%= f.text_field :user_code,
+            class: "form-control",
+            id: "user_code",
+            placeholder: "回答者を検索"
+        %>
+
+        <%# 既に追加した回答者情報を保持 %>
+        <% @user_ids.each do |user_id| %>
+          <%= hidden_field_tag "user_ids[]", user_id %>
+        <% end %>
+        
+        <%= f.submit "検索", class:"btn btn-outline-success" %>
+      </div>
+    <% end %>
+
+    <%# 検索結果の表示 %>
+    <% if @user.present? || params[:user_code].present? %>
+      <div class="border border-success mt-4">
+        <% if @user.present? %>
+          <div class="new-search-title text-decoration-underline mt-3">
+            <span>検索結果</span>
+          </div>
+
+          <%# 追加作業 %>
+          <%= form_with url: add_user_researches_path, method: :post do |f| %>
+            
+            <%# 編集画面の場合そのリサーチIDを保持 %>
+            <% if @research.persisted? %>
+              <%= hidden_field_tag :id, @research.id %>
+            <% end %>
+
+            <%# 検索結果を":user_id"に格納 %>
+            <%= hidden_field_tag :user_id, @user.id %>
+            
+            <% @user_ids.each do |user_id| %>
+              <%= hidden_field_tag "user_ids[]", user_id %>
+            <% end %>
+            
+            <%# 追加ボタン %>
+            <div class="new-search-btn">
+              <%= button_tag type: "submit", class: "btn text-primary border-primary p-1" do %>
+                <i class="bi bi-plus-lg me-2"></i>
+                追加する
+              <% end %>
+            </div>
+          <% end %>
+
+          <%# 検索結果表示テーブル %>
+          <table class="new-table table table-bordered new-search-table mt-1 mb-4">
+            <tbody>
+              <tr>
+                <th>ユーザー名</th>
+                <td><%= @user.name %></td>
+              </tr>
+              <tr>
+                <th>ユーザーコード</th>
+                <td><%= @user.user_code %></td>
+              </tr>
+            </tbody>
+          </table>
+
+        <%# 検索結果がない場合 %>
+        <% else %>
+          <span class="text-danger">ユーザーコードが見つかりませんでした。</span>
+        <% end %> 
+      </div>
+    <% end %>  
+  <% end %>
+
+  <%# 回答者一覧 %>
+  <% if @users.present? %>
+    <div class="border border-warning mt-4">
+      <div class="new-search-title text-decoration-underline mt-3">
+        <span>回答者一覧</span><br />
+      </div>
+      
+      <div class="respondent-list">
+        <% @users.each do |user| %>
+          
+          <%# 回答者の表示 %>
+          <div class="d-flex border-bottom align-items-center">
+            <%= user.name %>
+            <span class="text-muted small">
+              （@ <%= user.user_code %>）
+            </span>
+            
+            <%# 回答者の削除処理 %>
+            <% if @answered_user_ids.include?(user.id)%>
+              <span class="text-muted">回答済</span>
+            <% elsif !@recipient_form_disabled %>
+              <%= form_with url: remove_user_researches_path, method: :post do |f| %>
+            
+                <%# 編集画面の場合、research.idを取得 %>
+                <% if @research.persisted? %>
+                <%= hidden_field_tag :id, @research.id %>
+                <% end %>
+
+                <% @user_ids.each do |user_id| %>
+                  <%= hidden_field_tag "user_ids[]", user_id %>
+                <% end %>
+                
+                <%= hidden_field_tag :user_id, user.id %>
+                  <%= button_tag type: "submit", class: "btn text-danger" do %>
+                    <i class="bi bi-x-circle"></i>
+                  <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %> 
+      </div>
+    </div>
+  <% end %>
+
+    <%# リサーチ内容作成・編集フォームに回答者IDを渡す%>
+    <% @user_ids.each do |user_id| %>
+      <%= hidden_field_tag "user_ids[]",user_id, form: "research_form", id: nil %>
+    <% end %>
+<% end %>

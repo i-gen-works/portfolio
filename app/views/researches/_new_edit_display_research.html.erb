@@ -1,0 +1,89 @@
+<%# リサーチ内容作成 %>
+<%= form_with model: @research, local: true, id: "research_form" do |f| %>
+  <div class="form-floating mt-4">
+    <%= f.text_field :title, class: "form-control", id: "title", placeholder: "リサーチ名を入力" %>
+    <%= f.label :title, "リサーチ名", for: "title" %>
+  </div>
+  
+  <div class="form-floating mt-4">
+    <%= f.text_area :body, class: "form-control new-body-area", id: "body", placeholder: "本文を入力" %>
+    <%= f.label :body, "本文", for: "body" %>
+  </div>
+  
+  <%= f.label :deadline, "・回答期限を設定", class: "mt-4 text-muted" %><br />
+  <%= f.datetime_field :deadline, class: "new-deadline mt-1 border" %> <br />
+  
+  <div class="attached-area mt-1">
+    <%= f.label :files, "・ファイルを添付", class: "mt-4 text-muted", for: "request-files" %>
+    
+    <%# リサーチ保存・更新失敗時の対応 %>
+    <% if @research.new_record? && @research.errors.any? && @research.files.attached? %>
+      <p class="text-danger small mt-2 mb-1">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        リサーチの保存に失敗しました。<br />
+        ファイルを再選択してください。
+      </p>
+    
+    <% elsif @research.persisted? && @research.errors.any? && @reselect_files %>
+      <p class="text-danger small mt-2 mb-1">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        リサーチの更新に失敗しました。<br />
+        追加するファイルを再選択してください。
+      </p>
+    <% end %>
+    
+      <div data-controller="file-upload">
+        <div class="file-drop-area mt-1" 
+            data-action="
+            dragover->file-upload#dragOver
+            dragleave->file-upload#dragLeave
+            drop->file-upload#drop"
+        >
+          <i class="bi bi-file-earmark-arrow-up fs-1"></i>
+          <p>ファイルをドラッグ＆ドロップ</p>
+          <p class="text-muted small">または</p>
+          <div class="new-file-field mt-4 mb-4">
+            <%= f.file_field :files,
+                class: "d-none",
+                multiple: true,
+                id: "request-files",
+                data: { action: "change->file-upload#select" } %>
+            <label for="request-files" class="btn btn-outline-secondary">
+              <i class="bi bi-file-earmark-text"></i>
+              ファイルを選択
+            </label>
+          </div>
+        </div>
+        <div class ="mt-2" data-file-upload-target="fileList"></div>
+      </div>
+  </div>
+
+  <% if @research.persisted? && @research.files.attached? %>
+    <div class="mt-3">
+      <p>現在の添付ファイル</p>
+
+      <% @research.files.each do |file| %>
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi bi-file-earmark-text"></i>
+      
+          <%= link_to file.filename, rails_blob_path(file, disposition: "attachment"), class: "me-2" %>
+      
+          <%= link_to remove_file_research_path(@research, file_id: file.id),
+              data: { turbo_method: :delete },
+              class: "btn btn-sm text-danger" do 
+          %>
+            <i class="bi bi-trash"></i>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+    <%= f.submit @research.persisted? && !@research.draft? ? "編集する" : "送信する",
+        name: "send", 
+        class: "btn btn-warning mt-4 fw-bold new-submit" %>
+    
+    <% if @research.new_record? || @research.draft? %>
+      <%= f.submit "下書き保存", name: "draft", class: "btn btn-secondary mt-4 fw-bold new-submit" %>
+    <% end %>
+  <% end %>
