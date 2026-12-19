@@ -1,0 +1,14 @@
+<%# エラーメッセージの表示%>
+<% if @research.errors.any? %>
+  <div class="alert alert-danger" role="alert">
+    <p class="fw-bold">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      リサーチを保存できませんでした.
+    </p>
+    <ul>
+      <% @research.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

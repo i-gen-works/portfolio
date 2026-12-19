@@ -10,7 +10,7 @@
           "card mt-4 mb-3", 
           "border-primary": research.accepting?,
           "border-warning": research.closed?,
-          "border-secondary": research.completed?
+          "border-secondary": research.completed? || research.draft?
         )%>">
 
           <div class="card-header"><%= research.title %></div>
@@ -25,9 +25,12 @@
                 <li>依頼日：<%= research.created_at.strftime("%Y年%m月%d日 %H時%M分") %></li>
                 
                 <li>
-                  回答期限：<%= research.deadline.strftime("%Y年%m月%d日 %H時%M分") %>
+                  回答期限：<%= research.deadline&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %>
+                  
                   <%# 回答期限を過ぎている場合「期限超過」と表示 %>
-                  <% if research.deadline < Time.current %>
+                  <% if research.deadline.present? &&
+                        research.deadline <= Time.current &&
+                        !research.completed? %>
                     <span class="border border-danger text-danger rounded-pill p-1">期限超過</span>
                   <% end %>
                 </li>
@@ -38,7 +41,7 @@
                     "border rounded-pill p-1",
                     "border-primary text-primary": research.accepting?,
                     "border-warning text-warning": research.closed?,
-                    "border-secondary text-secondary": research.completed?,
+                    "border-secondary text-secondary": research.completed? || research.draft?
                     ) %>">
                     <%= research.r_status_japanese %>
                   </span>

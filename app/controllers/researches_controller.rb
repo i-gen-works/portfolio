@@ -2,116 +2,234 @@ require "zip"
 class ResearchesController < ApplicationController
   before_action :authenticate_user!
   before_action :set_research, only: [ :show, :edit, :update, :destroy, :remove_file, :download_files ]
-  before_action :access_permissions, only: [ :show, :download_files ]
-  before_action :owner_permissions, only: [ :edit, :update, :destroy, :remove_file ]
+  before_action :access_permissions, only: [ :show ]
+  before_action :owner_permissions, only: [ :edit, :update, :destroy, :remove_file, :download_files ]
+  before_action :editable_permissions, only: [ :edit, :update, :remove_file ]
+  before_action :set_recipient_form, :recipient_form_permissions, only: [ :search_user, :add_user, :remove_user ]
 
   def new
     @research = Research.new
-    @answered_user_ids = []
     @user_ids = []
-    @users = []
-    @user = nil
+    setup_new_form
   end
 
   def create
     @user_ids = params.permit(user_ids: [])[:user_ids] || []
+    @user_ids = @user_ids.map(&:to_s).reject(&:blank?).uniq
+
     @research = current_user.researches.new(research_params)
 
-    if params[:draft].present? # 下書き保存の場合の処理
+    # "r_status"の処理
+    if params[:draft].present?
       @research.r_status = :draft
     else # 送信の場合の処理
       @research.r_status = :accepting
       @research.sent_at = Time.current
     end
 
-    if @research.save
-      @user_ids.each do |user_id|
-        @research.research_recipients.create(user_id: user_id)
+    # 回答者IDの妥当性確認
+    unless @user_ids.all? { |id| id.match?(/\A[1-9][0-9]*\z/) } &&
+           User.where(id: @user_ids).count == @user_ids.size
+
+      @research.errors.add(:base, "無効な回答者が含まれています")
+
+      @user_ids = User.where(
+        id: @user_ids.select { |id| id.match?(/\A[1-9][0-9]*\z/) }
+      ).pluck(:id).map(&:to_s)
+
+      render_new_with_errors
+      return
+    end
+
+    # 送信時は回答者を必須とする
+    if !@research.draft? && @user_ids.empty?
+      @research.errors.add(:base, "回答者を1人以上設定してください")
+
+      render_new_with_errors
+      return
+    end
+
+    # リサーチと回答者情報を一体として保存
+    begin
+      Research.transaction do
+        @research.save!
+
+        # 回答者の登録
+        @user_ids.each do |user_id|
+          @research.research_recipients.create!(user_id: user_id)
+        end
       end
-      redirect_to researches_path
-    else
-      @users = User.where(id: @user_ids)
-      @user = nil
-      render :new, status: :unprocessable_entity
+
+      if @research.draft?
+        redirect_to researches_path, notice: "リサーチの下書きを保存しました"
+      else
+        redirect_to researches_path, notice: "リサーチを送信しました"
+      end
+
+    # 保存に失敗した時の処理
+    rescue ActiveRecord::RecordInvalid => e
+
+      # 回答者登録が失敗した場合
+      if e.record != @research
+        @research.errors.add(:base, "回答者の登録に失敗しました")
+      end
+
+      render_new_with_errors
     end
   end
   def index
-    @role = params[:role].presence || "requester"
-    @filter = params[:filter].presence || "all"
-    @sort = params[:sort].presence || "created_desc"
+    # タブ、フィルター、ソートの表示設定
+    @role = %w[requester respondent draft].include?(params[:role]) ?
+            params[:role] : "requester" # 初期値：「マイリサーチ」タブ
+    @filter = %w[all unfinished completed].include?(params[:filter]) ?
+              params[:filter] : "all" # 初期値：「すべてのリサーチ」を表示
+    @sort = %w[created_asc created_desc deadline_asc deadline_desc].include?(params[:sort]) ?
+            params[:sort] : "created_desc" # 初期値：「作成日が遅い順」に並ぶ
 
-    @researches = Research.where(id: current_user.researches.select(:id))
-                          .or(Research.where(id: current_user.received_researches.select(:id)))
-                          .includes(:user, :research_recipients)
+    # 「マイリサーチ」、「下書き以外の回答依頼をされているリサーチ」を"@researches"に格納
+    @researches = Research.where(id: current_user.researches.select(:id)) # 「マイリサーチ」の取得
+                          .or(
+                            Research.where(id: current_user.received_researches.select(:id)) # 「回答依頼をされているリサーチ」の取得
+                                    .where.not(r_status: :draft) # 下書きを除外
+                          )
+                          .includes(:user) # N+1対応
 
-    @research_recipients = current_user.research_recipients.index_by(&:research_id)
+    # リサーチの検索（リサーチ名、または、本文の部分一致検索）
+    if params[:search].present? && params[:search].is_a?(String)
 
-    if params[:search].present?
-      @researches = @researches.where("title LIKE ? OR body LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%")
+      # 特殊文字も通常文字として検索
+      keyword = ActiveRecord::Base.sanitize_sql_like(params[:search])
+
+      @researches = @researches.where(
+        "title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\' ",
+        "%#{keyword}%", "%#{keyword}%"
+      )
     end
+
+    # タブの表示条件
     case @role
-    when "requester"
+    when "requester" # マイリサーチ（下書き以外）
       @researches = @researches.where(user_id: current_user.id)
-    when "respondent"
+                               .where.not(r_status: :draft)
+
+    when "respondent" # 下書き以外の回答依頼をされているリサーチ
       @researches = @researches.where(id: current_user.received_researches.select(:id))
-    when "draft"
-      @researches = current_user.researches.where(r_status: :draft)
+                               .where.not(r_status: :draft)
+    when "draft" # 自分が作成した下書き
+      @researches = @researches.where(user_id: current_user.id, r_status: :draft)
     end
 
+    # フィルターの表示条件
     case @filter
-    when "unfinished"
+    when "unfinished" # 未了のリサーチ
       @researches = @researches.where.not(r_status: :completed)
-    when "completed"
+
+    when "completed" # 完了のリサーチ
       @researches = @researches.where(r_status: :completed)
     end
 
+    # ソートの表示条件
     case @sort
-    when "created_asc"
+    when "created_asc" # 作成日の早い順
       @researches = @researches.order(created_at: :asc)
-    when "created_desc"
+
+    when "created_desc" # 作成日の遅い順
       @researches = @researches.order(created_at: :desc)
-    when "deadline_asc"
+
+    when "deadline_asc" # 回答期限の早い順
       @researches = @researches.order(deadline: :asc)
-    when "deadline_desc"
+
+    when "deadline_desc" # 回答期限の遅い順
       @researches = @researches.order(deadline: :desc)
     end
 
+    # ページネーションの設定（1ページにつき、3リサーチを表示）
     @researches = @researches.page(params[:page]).per(3)
+
+    # 表示するリサーチに対する自分の回答者情報を取得（N+1対応）
+    @research_recipients = current_user.research_recipients
+                                       .where(research_id: @researches.map(&:id))
+                                       .index_by(&:research_id)
   end
 
   def show
     if @research.user_id == current_user.id
-      @research_recipients = @research.research_recipients.includes(:user)
+      # 回答者一覧の取得（添付ファイル関連情報も取得）
+      @research_recipients = @research.research_recipients
+                                      .includes(:user, answer: { files_attachments: :blob })
+
+      @recipient_count = @research_recipients.length # 回答者のカウント
+      @answered_count = @research_recipients.count(&:answered?) # 回答者のうち回答済をカウント
+
+      # 添付ファイルの確認
+      @has_answer_files = @research_recipients.any? do |recipient|
+        recipient.answered? && recipient.answer&.files&.attached?
+      end
     else
-      @research_recipient = @research.research_recipients.find_by(user_id: current_user.id)
+      # 自分の回答者情報の取得（添付ファイル関連情報も取得）
+      @research_recipient = @research.research_recipients
+                                     .includes(answer: { files_attachments: :blob })
+                                     .find_by(user_id: current_user.id)
+
+      @recipient_count = @research.research_recipients.count # 回答者のカウント
+      @answered_count = @research.research_recipients.answered.count # 回答者のうち回答済をカウント
     end
 
-    # 回答率の取得
-    @recipient_count = @research.research_recipients.count
-    @answered_count =@research.research_recipients.answered.count
-
-    @answer_rate = if @recipient_count.zero?
+    # 回答率の計算
+    @answer_rate = if @recipient_count.zero? # 0除算の除外の場合、0%とする
       0
     else
       (@answered_count.to_f / @recipient_count * 100).round
     end
-
-    # 添付ファイルの確認
-    @has_answer_files = @research.research_recipients.answered.any? do |recipient|
-      recipient.answer&.files&.attached?
-    end
   end
 
   def edit
-    @user_ids = @research.research_recipients.pluck(:user_id)
-    @users = User.where(id: @user_ids)
-    @user = nil
+    @user_ids = @research.research_recipients.pluck(:user_id).map(&:to_s)
     @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
+    setup_edit_form
   end
 
   def update
     @user_ids = params.permit(user_ids: [])[:user_ids] || []
+    @user_ids = @user_ids.map(&:to_s).reject(&:blank?).uniq
+
     @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
+
+    # 編集データのDBへの保存前準備
+    permitted_params = research_params
+    attributes = permitted_params.except(:files)
+    new_files = Array(permitted_params[:files]).reject(&:blank?) # 新規添付ファイルの格納
+
+    @reselect_files = new_files.present?
+
+    # 編集後情報の格納
+    @research.assign_attributes(attributes)
+
+    # 回答者IDの妥当性確認
+    unless @user_ids.all? { |id| id.match?(/\A[1-9][0-9]*\z/) } &&
+           User.where(id: @user_ids).count == @user_ids.size
+
+      @research.errors.add(:base, "無効な回答者が含まれています")
+
+      @user_ids = User.where(
+        id: @user_ids.select { |id| id.match?(/\A[1-9][0-9]*\z/) }
+      ).pluck(:id).map(&:to_s)
+
+      render_edit_with_errors
+      return
+    end
+
+    # 回答済みユーザーの削除防止
+    unless (@answered_user_ids.map(&:to_s) - @user_ids).empty?
+      @research.errors.add(:base, "回答済みユーザーは削除できません")
+
+      render_edit_with_errors
+      return
+    end
+
+    # 変更前の"r_status"と"sent_at"を保持
+    original_status = @research.r_status
+    original_sent_at = @research.sent_at
 
     # 下書きの送信処理
     if @research.draft? && params[:send].present?
@@ -119,35 +237,92 @@ class ResearchesController < ApplicationController
       @research.sent_at = Time.current
     end
 
-    if @research.update(research_params.except(:files))
+    # 送信時は回答者を必須とする
+    if !@research.draft? && @user_ids.empty?
+      # "r_status"と"sent_at"を変更前に戻す
+      @research.r_status = original_status
+      @research.sent_at = original_sent_at
 
-      if research_params[:files].present?
-        @research.files.attach(research_params[:files].reject(&:blank?))
+      @research.errors.add(:base, "回答者を1人以上設定してください")
+
+      render_edit_with_errors
+      return
+    end
+
+    # リサーチと回答者情報を一体として保存
+    begin
+      Research.transaction do
+        # 新規ファイルの添付
+        if new_files.present?
+          @research.files = @research.files.blobs.to_a + new_files
+        end
+
+        @research.save!
+
+        # 未回答、かつ、回答者一覧から削除されたユーザーを削除
+        @research.research_recipients.unanswered.where.not(user_id: @user_ids).each do |recipient|
+          recipient.destroy!
+        end
+
+        # 回答者の再登録、または、新規登録
+        @user_ids.each do |user_id|
+          @research.research_recipients.find_or_create_by!(user_id: user_id)
+        end
       end
 
-      @research.research_recipients.where.not(user_id: @user_ids).destroy_all # 回答一覧にないuser_idを削除
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotDestroyed => e
 
-      @user_ids.each do |user_id|
-        @research.research_recipients.find_or_create_by(user_id: user_id) # 回答者の再登録、または、新規登録
+      errors = e.record == @research ? @research.errors.objects.dup : []
+
+      @research = current_user.researches.find(@research.id)
+
+      # 編集後情報の格納
+      @research.assign_attributes(attributes)
+
+      errors.each do |error|
+        @research.errors.import(error)
       end
 
-      redirect_to research_path(@research)
+      if e.record != @research
+        @research.errors.add(:base, "回答者情報の更新に失敗しました")
+      end
+
+      render_edit_with_errors
+      return
+    end
+
+    # "notice"の処理
+    if @research.draft?
+      redirect_to research_path(@research), notice:  "リサーチの下書きを保存しました"
 
     else
-      @user_ids = @research.research_recipients.pluck(:user_id)
-      @users = User.where(id: @user_ids)
-      @user =nil
-      render :edit, status: :unprocessable_entity
+      redirect_to research_path(@research), notice: "編集したリサーチを送信しました"
     end
   end
 
   def destroy
-    @research.destroy
-    redirect_to researches_path, notice: "リサーチを削除しました"
+    if @research.destroy
+      redirect_to researches_path, notice: "リサーチを削除しました"
+    else
+      redirect_to research_path(@research), alert: "リサーチを削除できませんでした"
+    end
   end
 
   def complete
     @research = current_user.researches.find(params[:id])
+
+    # 下書きは「リサーチ完了」にできないようにする
+    if @research.draft?
+      redirect_to research_path(@research), alert: "下書きのリサーチは完了できません"
+      return
+    end
+
+    # 再完了の防止
+    if @research.completed?
+      redirect_to research_path(@research), alert: "このリサーチはすでに完了しています"
+      return
+    end
+
     if @research.update(r_status: :completed)
       redirect_to research_path(@research), notice: "リサーチを完了しました"
     else
@@ -155,89 +330,129 @@ class ResearchesController < ApplicationController
     end
   end
 
+  # 回答者の検索
   def search_user
-    @research = params[:id].present? ? current_user.researches.find(params[:id]) : Research.new
-    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
-
-    # 回答者一覧からユーザーを削除しないための処理
-    @user_ids = params.permit(user_ids: [])[:user_ids] || []
-    @users = User.where(id: @user_ids)
-
-    @user = User.find_by(user_code: params[:user_code]) if params[:user_code].present?
-
-    # 新規作成・編集画面の返り先
-    if @research.persisted?
-      render :edit
-    else
-      render :new
-    end
-  end
-
-  def add_user
-    @research = params[:id].present? ? current_user.researches.find(params[:id]) : Research.new
-    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
-
-    @user_ids = params.permit(user_ids: [])[:user_ids] || []
-    @users = User.where(id: @user_ids)
-    @user = User.find_by(id: params[:user_id])
-
-    unless @user
-      flash.now[:alert] = "ユーザーが見つかりませんでした"
-      render @research.persisted? ? :edit : :new
+    # 正しくない"User.id"が含まれている場合は処理終了
+    unless valid_recipient_ids?
+      render_recipient_form(status: :unprocessable_entity)
       return
     end
 
+    # 回答者の格納
+    user_code = params[:user_code]
+
+    if user_code.is_a?(String) && user_code.present?
+      @user = User.find_by(user_code: user_code)
+    end
+
+    render_recipient_form
+  end
+
+  # 回答者の追加処理
+  def add_user
+    # 正しくない"User.id"が含まれている場合は処理終了
+    unless valid_recipient_ids?
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    user_id = params[:user_id]
+
+    # 正しくない"user_id"が含まれている場合は処理終了
+    unless valid_id?(user_id)
+      @recipient_error = "無効なユーザーIDです"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    # 回答者の取得
+    @user = User.find_by(id: user_id)
+
+    # 回答者がヒットしない場合の処理
+    unless @user
+      @recipient_error = "ユーザーが見つかりませんでした"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    # 重複防止
     unless @user_ids.include?(@user.id.to_s)
       @user_ids << @user.id.to_s
     end
 
-    @users = User.where(id: @user_ids)
-    render @research.persisted? ? :edit : :new
+    render_recipient_form
   end
 
+  # 回答者の除外処理
   def remove_user
-    @research = params[:id].present? ? current_user.researches.find(params[:id]) : Research.new
-    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
-
-    @user_ids = params.permit(user_ids: [])[:user_ids] || []
-    @user_id = params[:user_id]
-
-    @user_ids.delete(@user_id) # 指定ユーザーを削除
-    @users = User.where(id: @user_ids) # @usersを再定義
-    @user = nil
-
-    # 新規作成・編集画面の返り先
-    if @research.persisted?
-      render :edit
-    else
-      render :new
+    # 正しくない"User.id"が含まれている場合は処理終了
+    unless valid_recipient_ids?
+      render_recipient_form(status: :unprocessable_entity)
+      return
     end
+
+    user_id = params[:user_id]
+
+    # 正しくない"user_id"が含まれている場合は処理終了
+    unless valid_id?(user_id)
+      @recipient_error = "無効なユーザーIDです"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    # 回答済みユーザーの削除防止
+    if @answered_user_ids.include?(user_id.to_i)
+      @recipient_error = "回答済みユーザーは削除できません"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    # 回答者一覧から除外
+    @user_ids.delete(user_id)
+
+    render_recipient_form
   end
 
+  # 添付ファイルの削除
   def remove_file
     file = @research.files.find(params[:file_id])
     file.purge
 
-    redirect_to edit_research_path(@research)
+    redirect_to edit_research_path(@research), status: :see_other
   end
 
+  # 回答ファイルの一括ダウンロード
   def download_files
-    @research = current_user.researches.find(params[:id])
-    @recipients = @research.research_recipients.answered
+    # 回答済みユーザーと添付ファイル情報の取得
+    recipients = @research.research_recipients.answered.includes(answer: { files_attachments: :blob })
 
+    unless recipients.any? { |recipient| recipient.answer&.files&.attached? }
+      redirect_to research_path(@research), alert: "ダウンロードできる添付ファイルがありません"
+      return
+    end
+
+    # ZIPファイルの生成
     zip_data = Zip::OutputStream.write_buffer do |zip|
-      @recipients.each do |recipient|
+      recipients.each do |recipient|
         answer = recipient.answer
 
         next unless answer&.files&.attached?
 
         answer.files.each do |file|
-          zip.put_next_entry("#{recipient.user.id}/#{file.id}_#{file.filename}")
-          zip.write(file.download)
+          zip.put_next_entry("#{recipient.user_id}/#{file.id}_#{file.filename}")
+
+          file.download do |chunk|
+            zip.write(chunk)
+          end
         end
       end
     end
 
+    # ZIPファイルのダウンロード
     send_data zip_data.string,
       filename: "research_#{@research.id}.zip",
       type: "application/zip",
@@ -245,30 +460,151 @@ class ResearchesController < ApplicationController
   end
 
   private
+
   def research_params
     params.require(:research).permit(:title, :body, :deadline, files: [])
   end
 
-  def set_research
-    @research = Research.find(params[:id])
+  # 新規作成フォームの表示に必要な変数を設定
+  def setup_new_form
+    @answered_user_ids = []
+    @users = User.where(id: @user_ids)
+    @user = nil
   end
 
-  def access_permissions # 登録ユーザー以外のアクセスを拒否
-    if @research.draft? && @research.user_id != current_user.index
-      raise ActiveRecord::RecordNotFound
+  # 保存失敗時に新規作成画面を再表示
+  def render_new_with_errors
+    setup_new_form
+    render :new, status: :unprocessable_entity
+  end
+
+  # 編集フォームの表示に必要な変数を設定
+  def setup_edit_form
+    @users = User.where(id: @user_ids)
+    @user = nil
+  end
+
+  # 保存失敗時に編集画面を再表示
+  def render_edit_with_errors
+    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
+
+    @user_ids = (@user_ids + @answered_user_ids.map(&:to_s)).uniq
+
+    # 編集フォームの表示に必要な変数を設定
+    setup_edit_form
+    render :edit, status: :unprocessable_entity
+  end
+
+  # 個別の"ID"の形式確認
+  def valid_id?(id)
+    id.is_a?(String) && id.match?(/\A[1-9][0-9]*\z/)
+  end
+
+  # "ID"が正しいものかの判定
+  def valid_recipient_ids?
+    valid_ids = User.where(
+      id: @user_ids.select { |id| valid_id?(id) }
+      )
+      .pluck(:id).map(&:to_s)
+
+    if @invalid_recipient_params || (@user_ids - valid_ids).present?
+      @user_ids = valid_ids
+
+      @recipient_error = "無効な回答者が含まれています"
+      return false
     end
 
+    true
+  end
+
+  # 回答者検索、追加、除外後の返り先
+  def render_recipient_form(status: :ok)
+    @user_ids = (@user_ids + @answered_user_ids.map(&:to_s)).uniq
+
+    @users = User.where(id: @user_ids)
+
+    render @research.persisted? ? :edit : :new, formats: [ :html ], status: status
+  end
+
+  # before_actionの処理
+  # リサーチの取得
+  def set_research
+    if action_name == "show" # "show"アクションの場合のみ、添付ファイル情報も一括取得
+      @research = Research.includes(files_attachments: :blob).find(params[:id])
+    else
+      @research = Research.find(params[:id])
+    end
+  end
+
+  # 詳細画面へのアクセス制限
+  def access_permissions
+    # 下書きは依頼者のみ閲覧可能
+    if @research.draft? && @research.user_id != current_user.id
+      raise ActiveRecord::RecordNotFound
+    end
+    # 該当リサーチの依頼者・回答者以外のアクセスを拒否
     unless @research.user_id == current_user.id ||
       @research.research_recipients.exists?(user_id: current_user.id)
       raise ActiveRecord::RecordNotFound
     end
   end
 
-  def owner_permissions # 依頼者以外のアクセスを拒否
+  # 依頼者以外のアクセスを拒否
+  def owner_permissions
     unless @research.user_id == current_user.id
       raise ActiveRecord::RecordNotFound
     end
   end
 
+  # 編集不可（リサーチ完了、回答期限超過）の設定
+  def editable_permissions
+    return if @research.draft?
 
+    if @research.completed? || @research.deadline <= Time.current
+      redirect_to research_path(@research), alert: "このリサーチは編集できません", status: :see_other
+    end
+  end
+
+  # 初期化処理
+  def set_recipient_form
+    # 初期化
+    @research = if params.key?(:id)
+      unless valid_id?(params[:id])
+        raise ActiveRecord::RecordNotFound
+      end
+
+      current_user.researches.find(params[:id])
+    else
+      Research.new
+    end
+
+    # 回答済みユーザーの配列作成
+    @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
+
+    raw_user_ids = params[:user_ids]
+
+    # 不正なパラメータの確認
+    @invalid_recipient_params = params.key?(:user_ids) &&
+      (!raw_user_ids.is_a?(Array) ||
+        !raw_user_ids.all? { |id| id.is_a?(String) })
+
+    @user_ids = params.permit(user_ids: [])[:user_ids] || []
+    @user_ids = @user_ids.map(&:to_s).reject(&:blank?).uniq
+
+    @user = nil
+  end
+
+  # 完了、期限超過後の回答者変更を禁止
+  def recipient_form_permissions
+    return if @research.new_record? || @research.draft?
+
+    if @research.completed? || @research.deadline <= Time.current
+      @recipient_error = "このリサーチは編集できません"
+      @recipient_form_disabled = true
+
+      @user_ids = @research.research_recipients.pluck(:user_id).map(&:to_s)
+
+      render_recipient_form(status: :forbidden)
+    end
+  end
 end

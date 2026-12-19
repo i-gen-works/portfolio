@@ -1,5 +1,17 @@
 <h1>マイページ変更</h1>
 
+<% # エラーメッセージの表示%>
+<% if @user.errors.any? %>
+  <div class="alert alert-danger user-mypage" role="alert">
+    <p>アカウント情報を更新できませんでした</p>
+    <ul>
+      <% @user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
 <%= form_with model: @user, local: true do |f| %>
     <div class="form-floating mt-4 user-mypage">
       <%= f.text_field :name, class: "form-control", id: "name", placeholder: "ユーザー名を入力" %>

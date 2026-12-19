@@ -12,11 +12,7 @@ Rails.application.routes.draw do
       get :download_files
     end
 
-    resources :research_recipients, only: [ :create, :destroy ] do
-      collection do
-        get :search
-      end
-
+    resources :research_recipients, only: [] do
       member do
         patch :confirm
       end

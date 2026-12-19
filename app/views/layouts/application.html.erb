@@ -37,6 +37,7 @@
                 <li class="nav-item">
                   <%= link_to user_path(current_user), class: "nav-link" do %>
                     <i class="bi bi-person-circle"></i>
+                    マイページ
                   <% end %>
                 </li>
               </ul>
@@ -44,6 +45,22 @@
           </div>
         </nav>
       </header>
+    <% end %>
+
+    <% # noticeの表示 %>
+    <% if notice.present? %>
+      <div class="alert alert-success mx-4 mt-3" role="alert">
+        <i class="bi bi-check-lg me-2"></i>
+        <%= notice %>
+      </div>
+    <% end %>
+
+    <% # alertの表示 %>
+    <% if alert.present? %>
+      <div class="alert alert-danger mx-4 mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <%= alert %>
+      </div>
     <% end %>
 
     <%= yield %>

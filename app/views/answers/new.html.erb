@@ -1,5 +1,23 @@
 <h1 class="page-title">回答フォーム</h1>
 
+<%# エラーメッセージの表示%>
+  <% if @answer.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <ul>
+        <% @answer.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%# 添付ファイルの再選択案内%>
+  <% if @reselect_files %>
+    <div class="alert alert-warning">
+      添付ファイルを再選択してください
+    </div>
+  <% end %>
+
 <%# 回答フォーム %>
 <%= form_with model: @answer,
     url: research_research_recipient_answer_path(@research_recipient.research, @research_recipient),
@@ -9,7 +27,11 @@
 
   <%# 回答本文 %>
   <div class="form-floating mt-4">
-    <%= f.text_area :content, class: "form-control answer-content", id: "answer-content", placeholder: "回答を入力（100文字以内）" %>
+    <%= f.text_area :content,
+      class: "form-control answer-content",
+      id: "answer-content",
+      placeholder: "回答を入力（100文字以内）"
+    %>
     <%= f.label :content, "回答（100文字以内）", for: "answer-content" %>
   </div>
 
