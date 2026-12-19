@@ -6,7 +6,7 @@ class Research < ApplicationRecord
   validates :title, presence: true, length: { maximum: 50 }
   validates :body, presence: true, length: { maximum: 500 }
   validates :deadline, presence: true, comparison: { greater_than: -> { Time.current } }
-  enum :r_status, { accepting: 0, closed: 1, completed: 2 }
+  enum :r_status, { accepting: 0, closed: 1, completed: 2, draft: 3 }
   def r_status_japanese
     { "accepting" => "回答受付中", "closed" => "回答受付終了", "completed"=> "リサーチ完了" }[r_status]
   end

@@ -22,84 +22,91 @@
     <%= link_to "回答依頼一覧", researches_path(role: "respondent"),
         class: class_names("nav-link", active: @role == "respondent") %>
   </li>
+
+  <li class="nav-item mt-2">
+    <%= link_to "下書き一覧", researches_path(role: "draft"),
+        class: class_names("nav-link", active: @role == "draft") %>
+  </li>
 </ul>
 
-<%# ラジオボタンの表示 %>
-<div class="radio-btns mt-4">
-  <%= form_with method: :get, local: true do %>
-    <%= hidden_field_tag :role, @role %> <%# @roleの設定条件を残す %>
-    <%= hidden_field_tag :sort, @sort %> <%# @sortの設定条件を残す %>
-    <%= hidden_field_tag :page, 1 %> <%# ラジオボタンの切り替えのたびに1ページ目として表示 %>
-      <div class="form-check form-check-inline">
-        <%= radio_button_tag :filter,
-            "all",
-            @filter == "all",
-            class: "form-check-input",
-            id: "filter_all",
-            onchange: "this.form.requestSubmit()"
-        %>
-        <%= label_tag "filter_all",
-            "すべてのリサーチを表示", 
-            class: "form-check-label" 
-        %>
-      </div>
+<% unless @role == "draft" %>
+  <%# ラジオボタンの表示 %>
+  <div class="radio-btns mt-4">
+    <%= form_with method: :get, local: true do %>
+      <%= hidden_field_tag :role, @role %> <%# @roleの設定条件を残す %>
+      <%= hidden_field_tag :sort, @sort %> <%# @sortの設定条件を残す %>
+      <%= hidden_field_tag :page, 1 %> <%# ラジオボタンの切り替えのたびに1ページ目として表示 %>
+        <div class="form-check form-check-inline">
+          <%= radio_button_tag :filter,
+              "all",
+              @filter == "all",
+              class: "form-check-input",
+              id: "filter_all",
+              onchange: "this.form.requestSubmit()"
+          %>
+          <%= label_tag "filter_all",
+              "すべてのリサーチを表示", 
+              class: "form-check-label" 
+          %>
+        </div>
 
-      <div class="form-check form-check-inline">
-        <%= radio_button_tag :filter,
-            "unfinished",
-            @filter == "unfinished",
-            class: "form-check-input",
-            id: "filter_unfinished",
-            onchange: "this.form.requestSubmit()"
-        %>
-        <%= label_tag "filter_unfinished",
-            "未了のリサーチのみ表示",
-            class: "form-check-label"
-        %>
-      </div>
+        <div class="form-check form-check-inline">
+          <%= radio_button_tag :filter,
+              "unfinished",
+              @filter == "unfinished",
+              class: "form-check-input",
+              id: "filter_unfinished",
+              onchange: "this.form.requestSubmit()"
+          %>
+          <%= label_tag "filter_unfinished",
+              "未了のリサーチのみ表示",
+              class: "form-check-label"
+          %>
+        </div>
 
-      <div class="form-check form-check-inline">
-        <%= radio_button_tag :filter,
-            "completed",
-            @filter == "completed",
-            class: "form-check-input",
-            id: "filter_completed",
-            onchange: "this.form.requestSubmit()"
-        %>
-        <%= label_tag "filter_completed",
-            "完了したリサーチのみ表示",
-            class: "form-check-label"
-        %>
-      </div>
-  <% end %>
-</div>
+        <div class="form-check form-check-inline">
+          <%= radio_button_tag :filter,
+              "completed",
+              @filter == "completed",
+              class: "form-check-input",
+              id: "filter_completed",
+              onchange: "this.form.requestSubmit()"
+          %>
+          <%= label_tag "filter_completed",
+              "完了したリサーチのみ表示",
+              class: "form-check-label"
+          %>
+        </div>
+    <% end %>
+  </div>
 
-<div class="btn-sort mt-4">
-  <%= link_to "依頼日が遅い順",
-      researches_path(role: @role, filter: @filter, sort: "created_desc"),
-      class: class_names("btn btn-outline-primary rounded-pill",
-        active: @sort == "created_desc"
-      )
-  %>
+  <div class="btn-sort mt-4">
+    <%= link_to "依頼日が遅い順",
+        researches_path(role: @role, filter: @filter, sort: "created_desc"),
+        class: class_names("btn btn-outline-primary rounded-pill",
+          active: @sort == "created_desc"
+        )
+    %>
 
-  <%= link_to "依頼日が早い順",
-      researches_path(role: @role, filter: @filter, sort: "created_asc"),
-      class: class_names("btn btn-outline-primary rounded-pill", 
-        active: @sort == "created_asc"
-      )
-  %>
+    <%= link_to "依頼日が早い順",
+        researches_path(role: @role, filter: @filter, sort: "created_asc"),
+        class: class_names("btn btn-outline-primary rounded-pill", 
+          active: @sort == "created_asc"
+        )
+    %>
 
-  <%= link_to "回答期限が早い順",
-      researches_path(role: @role, filter: @filter, sort: "deadline_asc"),
-      class: class_names("btn btn-outline-primary rounded-pill", 
-        active: @sort == "deadline_asc"
-      )
-  %>
-  
-  <%= link_to "回答期限が遅い順",
-      researches_path(role: @role, filter: @filter, sort: "deadline_desc"),
-      class: class_names("btn btn-outline-primary rounded-pill",
-        active: @sort == "deadline_desc"
-      )
-  %>
-</div>
+    <%= link_to "回答期限が早い順",
+        researches_path(role: @role, filter: @filter, sort: "deadline_asc"),
+        class: class_names("btn btn-outline-primary rounded-pill", 
+          active: @sort == "deadline_asc"
+        )
+    %>
+    
+    <%= link_to "回答期限が遅い順",
+        researches_path(role: @role, filter: @filter, sort: "deadline_desc"),
+        class: class_names("btn btn-outline-primary rounded-pill",
+          active: @sort == "deadline_desc"
+        )
+    %>
+  </div>
+<% end %>

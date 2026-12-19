@@ -170,7 +170,11 @@
   </div>
 <% end %>
 
-
-    <%= f.submit @research.persisted? ? "編集する" : "送信する", class: "btn btn-warning mt-4 fw-bold new-submit" %>
-  <% end %>
+    <%= f.submit @research.persisted? && !@research.draft? ? "編集する" : "送信する",
+        name: "send", 
+        class: "btn btn-warning mt-4 fw-bold new-submit" %>
+    <% if @research.new_record? || @research.draft? %>
+     <%= f.submit "下書き保存", name: "draft", class: "btn btn-secondary mt-4 fw-bold new-submit" %>
+    <% end %>
+<% end %>
 </div>
