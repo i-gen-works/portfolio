@@ -12,4 +12,21 @@ class ApplicationController < ActionController::Base
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [ :name, :user_code ])
   end
+
+  # ログイン後はリサーチ一覧ページへ遷移
+  def after_sign_in_path_for(_resource)
+    researches_path
+  end
+
+  # ログアウト後はトップページへ遷移
+  def after_sign_out_path_for(_resource)
+    root_path
+  end
+
+  private
+
+  # 個別の"ID"の形式確認
+  def valid_id?(id)
+    id.is_a?(String) && id.match?(/\A[1-9][0-9]*\z/)
+  end
 end

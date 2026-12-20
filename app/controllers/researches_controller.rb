@@ -1,11 +1,26 @@
 require "zip"
 class ResearchesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_research, only: [ :show, :edit, :update, :destroy, :remove_file, :download_files ]
+
+  before_action :set_research,
+                only: [ :show, :edit, :update, :destroy, :remove_file, :download_files ]
+
   before_action :access_permissions, only: [ :show ]
-  before_action :owner_permissions, only: [ :edit, :update, :destroy, :remove_file, :download_files ]
-  before_action :editable_permissions, only: [ :edit, :update, :remove_file ]
-  before_action :set_recipient_form, :recipient_form_permissions, only: [ :search_user, :add_user, :remove_user ]
+
+  before_action :owner_permissions,
+                only: [ :edit, :update, :destroy, :remove_file, :download_files ]
+
+  before_action :editable_permissions,
+                only: [ :edit, :update, :remove_file ]
+
+  before_action :set_recipient_form,
+                only: [ :search_user, :add_user, :remove_user ]
+
+  before_action :set_registered_users,
+                only: [ :new, :create, :edit, :update, :search_user, :add_user, :remove_user ]
+
+  before_action :recipient_form_permissions,
+                only: [ :search_user, :add_user, :remove_user ]
 
   def new
     @research = Research.new
@@ -61,9 +76,13 @@ class ResearchesController < ApplicationController
       end
 
       if @research.draft?
-        redirect_to researches_path, notice: "リサーチの下書きを保存しました"
+        redirect_to researches_path,
+        notice: "リサーチの下書きを保存しました",
+        status: :see_other
       else
-        redirect_to researches_path, notice: "リサーチを送信しました"
+        redirect_to researches_path,
+        notice: "リサーチを送信しました",
+        status: :see_other
       end
 
     # 保存に失敗した時の処理
@@ -77,6 +96,7 @@ class ResearchesController < ApplicationController
       render_new_with_errors
     end
   end
+
   def index
     # タブ、フィルター、ソートの表示設定
     @role = %w[requester respondent draft].include?(params[:role]) ?
@@ -90,9 +110,9 @@ class ResearchesController < ApplicationController
     @researches = Research.where(id: current_user.researches.select(:id)) # 「マイリサーチ」の取得
                           .or(
                             Research.where(id: current_user.received_researches.select(:id)) # 「回答依頼をされているリサーチ」の取得
-                                    .where.not(r_status: :draft) # 下書きを除外
+                                    .where.not(r_status: :draft)
                           )
-                          .includes(:user) # N+1対応
+                          .includes(:user)
 
     # リサーチの検索（リサーチ名、または、本文の部分一致検索）
     if params[:search].present? && params[:search].is_a?(String)
@@ -146,7 +166,7 @@ class ResearchesController < ApplicationController
     # ページネーションの設定（1ページにつき、3リサーチを表示）
     @researches = @researches.page(params[:page]).per(3)
 
-    # 表示するリサーチに対する自分の回答者情報を取得（N+1対応）
+    # 表示するリサーチに対する自分の回答者情報を取得
     @research_recipients = current_user.research_recipients
                                        .where(research_id: @researches.map(&:id))
                                        .index_by(&:research_id)
@@ -293,18 +313,26 @@ class ResearchesController < ApplicationController
 
     # "notice"の処理
     if @research.draft?
-      redirect_to research_path(@research), notice:  "リサーチの下書きを保存しました"
+      redirect_to research_path(@research),
+      notice: "リサーチの下書きを保存しました",
+      status: :see_other
 
     else
-      redirect_to research_path(@research), notice: "編集したリサーチを送信しました"
+      redirect_to research_path(@research),
+      notice: "編集したリサーチを送信しました",
+      status: :see_other
     end
   end
 
   def destroy
     if @research.destroy
-      redirect_to researches_path, notice: "リサーチを削除しました"
+      redirect_to researches_path,
+      notice: "リサーチを削除しました",
+      status: :see_other
     else
-      redirect_to research_path(@research), alert: "リサーチを削除できませんでした"
+      redirect_to research_path(@research),
+      alert: "リサーチを削除できませんでした",
+      status: :see_other
     end
   end
 
@@ -313,20 +341,28 @@ class ResearchesController < ApplicationController
 
     # 下書きは「リサーチ完了」にできないようにする
     if @research.draft?
-      redirect_to research_path(@research), alert: "下書きのリサーチは完了できません"
+      redirect_to research_path(@research),
+      alert: "下書きのリサーチは完了できません",
+      status: :see_other
       return
     end
 
     # 再完了の防止
     if @research.completed?
-      redirect_to research_path(@research), alert: "このリサーチはすでに完了しています"
+      redirect_to research_path(@research),
+      alert: "このリサーチはすでに完了しています",
+      status: :see_other
       return
     end
 
     if @research.update(r_status: :completed)
-      redirect_to research_path(@research), notice: "リサーチを完了しました"
+      redirect_to research_path(@research),
+      notice: "リサーチを完了しました",
+      status: :see_other
     else
-      redirect_to research_path(@research), alert: @research.errors.full_messages.join("、")
+      redirect_to research_path(@research),
+      alert: @research.errors.full_messages.join("、"),
+      status: :see_other
     end
   end
 
@@ -495,11 +531,6 @@ class ResearchesController < ApplicationController
     render :edit, status: :unprocessable_entity
   end
 
-  # 個別の"ID"の形式確認
-  def valid_id?(id)
-    id.is_a?(String) && id.match?(/\A[1-9][0-9]*\z/)
-  end
-
   # "ID"が正しいものかの判定
   def valid_recipient_ids?
     valid_ids = User.where(
@@ -606,5 +637,9 @@ class ResearchesController < ApplicationController
 
       render_recipient_form(status: :forbidden)
     end
+  end
+
+  def set_registered_users
+    @registered_users = current_user.contacts.order(:name, id: :desc)
   end
 end

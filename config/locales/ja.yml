@@ -5,6 +5,7 @@ ja:
       research: リサーチ
       research_recipient: 回答者
       answer: 回答
+      user_contact: 登録ユーザー
 
     attributes:
       user:
@@ -37,3 +38,16 @@ ja:
         content: 回答内容
         confirmed_at: 確認日時
         files: 添付ファイル
+      
+      user_contact:
+        user: ユーザー
+        user_id: ユーザー
+        contact: 登録ユーザー
+        contact_id: 登録ユーザー
+      
+    errors:
+      models:
+        user_contact:
+          attributes:
+            contact_id:
+              taken: はすでに登録済みです。

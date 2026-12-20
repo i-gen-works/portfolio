@@ -1,0 +1,66 @@
+<h1 class="page-title">登録ユーザー</h1>
+
+<%# 検索フォーム %>
+<%= form_with url: search_user_contacts_path, method: :get do |f| %>
+  <div class="input-group">
+    <%= f.text_field :user_code, value: @user_code, class: "form-control", placeholder: "ユーザーコードを入力" %>
+    
+    <%= f.submit "検索", class: "btn btn-outline-success" %>
+  </div>
+<% end %>
+
+<% if @user.present? %>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ユーザー名</th>
+        <th>ユーザーコード</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><%= @user.name %></td>
+        <td><%= @user.user_code %></td>
+        <td>
+          <% if @user_contacts.any? { |user_contact| user_contact.contact_id == @user.id } %>
+           登録済み
+          <% else %>
+          <%= button_to "登録する", user_contacts_path, method: :post, params: { contact_id: @user.id }, class: "btn btn-outline-primary" %>
+          <% end %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  
+
+<% elsif @user_code.present? %>
+  該当するユーザーが見つかりませんでした。
+<% end %>
+
+<%# 登録ユーザーの表示 %>
+<% if @user_contacts.empty? %>
+  <p>登録ユーザーはいません</p>
+
+<% else %>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ユーザー名</th>
+        <th>ユーザーコード</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @user_contacts.each do |user_contact| %>
+        <tr>
+          <td><%= user_contact.contact.name %></td>
+          <td><%= user_contact.contact.user_code %></td>
+          <td>
+            <%= link_to "登録解除", user_contact_path(user_contact), data: { turbo_method: :delete, turbo_confirm: "本当に解除しますか？" }, class: "btn btn-outline-danger" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
