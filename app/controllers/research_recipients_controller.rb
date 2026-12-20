@@ -29,10 +29,4 @@ class ResearchRecipientsController < ApplicationController
       notice: "確認ボタンが押されました",
       status: :see_other
   end
-
-  private
-
-  def valid_id?(id)
-    id.is_a?(String) && id.match?(/\A[1-9][0-9]*\z/)
-  end
 end

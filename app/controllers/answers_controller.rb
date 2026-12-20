@@ -105,11 +105,6 @@ class AnswersController < ApplicationController
     end
   end
 
-  # IDの形式確認
-  def valid_id?(id)
-    id.is_a?(String) && id.match?(/\A[1-9][0-9]*\z/)
-  end
-
   def answer_params
     params.require(:answer).permit(:content, files: [])
   end

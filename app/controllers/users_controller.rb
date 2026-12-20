@@ -10,7 +10,9 @@ class UsersController < ApplicationController
 
   def update
     if @user.update(user_params)
-      redirect_to user_path(@user), notice: "アカウント情報を更新しました"
+      redirect_to user_path(@user),
+      notice: "アカウント情報を更新しました",
+      status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end
