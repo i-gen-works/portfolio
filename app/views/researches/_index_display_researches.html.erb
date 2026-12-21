@@ -75,6 +75,18 @@
                 research_path(research),
                 class: "btn btn-outline-success w-100 mt-auto",
                 aria: { label: "詳細表示:#{research.title}" } %>
+            
+            <%= render "favorites/favorite_button",
+                research: research,
+                favorited: @favorite_research_ids.include?(research.id),
+                source: "index",
+                index_params: {
+                  role: @role,
+                  filter: @filter,
+                  sort: @sort,
+                  search: params[:search],
+                  page: params[:page] 
+                } %>
           </div>
         </div>
       </div>
