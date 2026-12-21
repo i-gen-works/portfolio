@@ -1,0 +1,59 @@
+<% if research_recipient.present? %>
+  <%# 回答ボタン（回答済み、または、リサーチ完了の場合は無効化） %>
+  <div class="mt-4">
+    <%= link_to new_research_research_recipient_answer_path(research, research_recipient),
+        class: class_names(
+          "btn btn-warning fw-bold show-answer-btn",
+          disabled: research_recipient.answered? || research.completed?
+        ) do %>
+      <i class="bi bi-envelope-arrow-up p-2" aria-hidden="true"></i>
+        回答する
+    <% end %>
+  </div>
+
+  <%# 回答内容の表示 %>
+  <div class="table-responsive">
+    <table class="table table-striped-columns answer-table">
+      <thead>
+        <tr>
+          <th scope="col">回答文</th>
+          <th scope="col">回答ファイル</th>
+          <th scope="col">回答日時</th>
+          <th scope="col">依頼者の確認状況</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <% if research_recipient.answer.blank? %>
+              まだ回答していません
+            <% else %>
+              <%= simple_format(research_recipient.answer.content) %>
+            <% end %>
+          </td>
+          <td>
+            <% if research_recipient.answer.blank? %>
+              未回答
+            <% elsif research_recipient.answer.files.attached? %>
+              <ul class="mb-0">
+                <% research_recipient.answer.files.each do |file| %>
+                  <li><%= link_to file.filename.to_s,
+                          rails_blob_path(file, disposition: :attachment) %>
+                  </li>
+                <% end %>
+              </ul>
+            <% else %>
+              添付ファイルなしで回答
+            <% end %>
+          </td>
+          <td>
+            <%= research_recipient.answer&.created_at&.strftime("%Y年%m月%d日 %H時%M分") || "未回答" %>
+          </td>
+          <td>
+            <%= research_recipient.answer&.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+<% end %>

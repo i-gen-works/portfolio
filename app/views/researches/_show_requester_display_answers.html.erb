@@ -1,0 +1,110 @@
+<%# 一括ダウンロードボタン %>
+<div class="show-dl-btn mt-4">
+  <%= link_to download_files_research_path(research),
+      class: class_names(
+        "btn btn-success",
+        disabled: !has_answer_files
+      ),
+      data: { turbo: false } do %>
+    <i class="bi bi-cloud-download" aria-hidden="true"></i>
+    回答ファイルの一括ダウンロード
+  <% end %>
+</div>
+
+<%# 回答率の表示 %>
+<div class="show-progress-area">
+  <p class="text-muted">
+    ・現在の回答率
+      （<%= recipient_count %> 人中 <%= answered_count %> 人が回答済み）
+  </p>
+
+  <%# プログレスバーの表示 %>
+  <%= render "researches/show_display_answer_rate",
+      answer_rate: answer_rate %>
+</div>
+
+<%# 回答一覧テーブル %>
+<div class="table-responsive">
+  <table class="table table-striped answer-table mb-5">
+    <thead>
+      <tr>
+        <th>回答者</th>
+        <th>ユーザーコード</th>
+        <th>回答状況</th>
+        <th>確認状況</th>
+        <th>回答文</th>
+        <th>回答ファイル</th>
+        <th>回答日時</th>
+        <th>確認通知</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% research_recipients.each do |research_recipient| %>
+        <tr>
+          <td>
+            <%= research_recipient.user.name %>
+          </td>
+          
+          <td>@<%= research_recipient.user.user_code %></td>
+          
+          <td>
+            <span class="<%= class_names(
+              "border rounded-pill p-1",
+              "border-danger text-danger": research_recipient.unanswered?,
+              "border-primary text-primary": research_recipient.answered?
+            ) %>">
+              <%= research_recipient.rr_status_japanese %>
+             </span>
+          </td>
+          
+          <td>
+            <%= research_recipient.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %>
+          </td>
+          
+          <td>
+            <%= simple_format(research_recipient.answer&.content || "-") %>
+          </td>
+          
+          <td>
+            <% if research_recipient.answer.blank? %>
+              -
+            <% elsif research_recipient.answer.files.attached? %>
+              <ul class="mb-0">
+                <% research_recipient.answer.files.each do |file| %>
+                  <li><%= link_to file.filename.to_s,
+                          rails_blob_path(file, disposition: :attachment) %>
+                  </li>
+                <% end %>
+              </ul>
+            <% else %>
+              添付ファイルなし
+            <% end %>
+          </td>
+          
+          <td>
+            <%= research_recipient.answer&.created_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %>
+          </td>
+          
+          <td>
+            <% if research_recipient.answer.present? %>
+              <% if research_recipient.answer.confirmed_at.present? %>
+                <%= research_recipient.answer.confirmed_at.strftime("%Y年%m月%d日 %H時%M分") %><br />
+                ＜確認済み＞
+              <% else %>
+                <%= button_to confirm_research_research_recipient_answer_path(research, research_recipient),
+                    method: :patch,
+                    form: {
+                      data: { turbo_confirm: "本当に回答者に通知してよろしいですか？" },
+                    },
+                    class: "btn btn-primary" do %>                  
+                  <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                  回答者へ確認通知
+                <% end %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

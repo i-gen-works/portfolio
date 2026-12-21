@@ -1,8 +1,55 @@
-<h1>Simple_Research</h1>
+<nav class="top-header mt-4">
+  <%= link_to root_path, class: "top-header-brand" do %>
+    <%= image_tag "Simple_Research-logo.png", class: "header-logo" %>
+  <% end %>
+  <div class="top-header-actions">
+    <%= link_to "新規登録", new_user_registration_path, class: "btn btn-outline-primary me-4" %>
+    <%= link_to "ログイン", new_user_session_path, class: "btn btn-outline-success" %>
+  </div>
+</nav>
 
-<%= link_to "新規登録", new_user_registration_path %>
-<%= link_to "ログイン", new_user_session_path %>
 
-<% if user_signed_in? %>
-  <%= link_to "ログアウト", destroy_user_session_path, data: { turbo_method: :delete } %>
-<% end %>
+<div class="mt-4 border top-titles">
+  <h1 class="mt-5 main-title">調査を、もっと「シンプル」に。</h1>
+  <p class="mt-4 mb-5 text-secondary sub-title fs-4">Simple_Researchは、調査依頼から回答回収までを一元管理するWebアプリです。</p>
+</div>
+
+<div class="top-section mt-4">
+  <div class="top-section-title">
+    <p class="text-secondary">官公庁・企業の調査業務ご担当者様へ</p>
+    <h2>こんな悩みはありませんか？</h2>
+  </div>
+
+  <div class="row row-cols-1 row-cols-md-3 g-4 mt-3 mb-5">
+    <div class="col">
+      <div class="card h-100">
+        <%= image_tag "illustration1.png",class: "card-img-top illustration", alt: "写真1", loading: "lazy" %>
+        <div class="card-body">
+          <h5 class="card-title fs-5">お悩み①</h5>
+          <p class="card-text">大量の受信メールに回答が埋もれ、必要な調査関連の返信を探し出すのが大変...</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col">
+      <div class="card h-100">
+        <%= image_tag "illustration2.png",class: "card-img-top illustration", alt: "写真2", loading: "lazy" %>
+        <div class="card-body">
+          <h5 class="card-title fs-5">お悩み②</h5>
+          <p class="card-text">回答者が依頼メールを見落とし、再確認や督促に追われてしまう...</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col">    
+      <div class="card h-100">
+        <%= image_tag "illustration3.png",class: "card-img-top illustration", alt: "写真3", loading: "lazy" %>
+        <div class="card-body">
+          <h5 class="card-title fs-5">お悩み③</h5>
+          <p class="card-text">便利そうなアプリを導入したものの、機能が多すぎて操作を覚えるのに時間が掛かってしまう...</p>
+        </div>
+      </div>
+    </div>  
+  </div>
+</div>
+

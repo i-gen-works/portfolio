@@ -1,9 +1,51 @@
-.user-mypage {
-  width: 50%;
-  margin-right: auto;
-  margin-left: auto;
+// 新規登録・ログイン画面
+.sign-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 15px;
 }
-.show-link,
-.edit-btn {
+.sign-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  border-radius: 10px;
+}
+.sign-card .form-control {
+  min-height: 45px;
+}
+@media (max-width: 575.98px) {
+  .sign-card {
+    padding: 20px;
+  }
+}
+
+// マイページ
+.user-mypage {
+  width: 80%;
+  margin: 0 auto;
+}
+.user-mypage tr {
+  height: 70px;
+}
+.user-mypage th {
+  width: 35%;
   text-align: center;
+  vertical-align: middle;
+  background-color: linen;
+}
+.user-mypage td {
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.user-mypage-btns {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@media (max-with: 575.98px) {
+  .user-mypage {
+    width: 95%;
+  }
 }

@@ -1,35 +1,59 @@
-<h1>マイページ変更</h1>
+<h1 class="page-title">マイページ変更</h1>
 
-<% # エラーメッセージの表示%>
-<% if @user.errors.any? %>
-  <div class="alert alert-danger user-mypage" role="alert">
-    <p>アカウント情報を更新できませんでした</p>
-    <ul>
-      <% @user.errors.full_messages.each do |message| %>
-        <li><%= message %></li>
-      <% end %>
-    </ul>
-  </div>
-<% end %>
+<div class="user-mypage mb-5">
+  <%# エラーメッセージの表示%>
+  <% if @user.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <p>アカウント情報を更新できませんでした</p>
+      <ul class="mb-0">
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 
-<%= form_with model: @user, local: true do |f| %>
-    <div class="form-floating mt-4 user-mypage">
-      <%= f.text_field :name, class: "form-control", id: "name", placeholder: "ユーザー名を入力" %>
+  <%= form_with model: @user, local: true do |f| %>
+    <div class="form-floating mt-4">
+      <%= f.text_field :name,
+          class: "form-control",
+          autocomplete: "name",
+          maxlength: 20,
+          placeholder: "ユーザー名を入力" %>
+      
       <%= f.label :name, "ユーザー名" %>
     </div>
 
-    <div class="form-floating mt-4 user-mypage">
-      <%= f.text_field :user_code, class: "form-control", placeholder: "ユーザーコード", readonly: true %>
+    <div class="form-floating mt-4">
+      <%= f.text_field :user_code,
+          class: "form-control-plaintext",
+          placeholder: "ユーザーコード",
+          readonly: true,
+          aria: { describedby: "user-code-help" } %>
+
       <%= f.label :user_code, "ユーザーコード" %>
-      <small class="text-muted">※ 変更できません</small>
     </div>
 
-    <div class="form-floating mt-4 user-mypage">
-      <%= f.email_field :email, class: "form-control", id: "email", placeholder: "E-mailを入力" %>
-      <%= f.label :email, "Eメール" %>
+    <p id="user-code-help" class="text-secondary">※ ユーザーコードは、変更できません</p>
+
+    <div class="form-floating mt-4">
+      <%= f.email_field :email,
+          class: "form-control",
+          autocomplete: "email",
+          placeholder: "メールアドレスを入力" %>
+      
+      <%= f.label :email, "メールアドレス" %>
     </div>
 
-    <div class="mt-5 edit-btn">
-      <%= f.submit "変更する", class: "btn btn-secondary user-mypage" %>
+    <div class="mt-5 flex-column flex-md-row gap-3 user-mypage-btns">
+      <%= f.button type: "submit", class: "btn btn-warning" do %>
+        <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>
+        変更する
+      <% end %>
+      <%= link_to user_path(@user), class: "btn btn-outline-secondary" do %>
+        <i class="bi bi-x-circle me-2" aria-hidden="true"></i>
+        キャンセル
+      <% end %>
     </div>
-<% end %>
+  <% end %>
+</div>

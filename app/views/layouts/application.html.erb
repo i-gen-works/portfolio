@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
   <head>
-    <title><%= content_for(:title) || "Portfolio" %></title>
+    <meta charset="UTF-8">
+    <title><%= content_for(:title) || "Simple_Research" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Portfolio">
+    <meta name="application-name" content="Simple_Research">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -14,30 +15,82 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%# ファビコン（ブラウザのタブ用） %>
+    <%= favicon_link_tag("Simple_Research(favicon).ico")%>
+    <%# ファビコン（Apple端末のホーム画面用） %>
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+
+
   </head>
 
   <body>
+    <%# ログイン時のみヘッダーを表示 %>
     <% if user_signed_in? %>
       <header>
-        <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <nav class="navbar navbar-expand-lg bg-white border-bottom">
           <div class="container-fluid">
-            <%= link_to "Simple_Research", researches_path, class: "navbar-brand" %>
+            <%# ロゴ %>
+            <%= link_to researches_path, class: "navbar-brand" do %>
+              <%= image_tag "Simple_Research-logo.png", class: "header-logo", alt: "ロゴ"%>
+            <% end %>
           
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="ナビゲーションの切り替え">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+
             <div class="collapse navbar-collapse" id="navbarNav">
               <ul class="navbar-nav gap-3 ms-auto">
-                <li class="nav-item"><%= link_to "リサーチ一覧", researches_path, class: "nav-link" %></li>
-                <li class="nav-item"><%= link_to "新規作成", new_research_path, class: "nav-link" %></li>
                 <li class="nav-item">
-                  <%= link_to user_path(current_user), class: "nav-link" do %>
-                    <i class="bi bi-person-circle"></i>
-                    マイページ
+                  <%= link_to researches_path,
+                      class: class_names(
+                        "nav-link",
+                        active: current_page?(researches_path)
+                      ) do %>
+                    <i class="bi bi-house-door-fill me-2"></i>
+                    <span class="small">リサーチ一覧</span>
+                  <% end %>
+                </li>
+                
+                <li class="nav-item">
+                  <%= link_to new_research_path,
+                      class: class_names(
+                        "nav-link",
+                        active: current_page?(new_research_path)
+                      ) do %>
+                    <i class="bi bi-file-plus-fill me-2"></i>
+                    <span class="small">新規作成</span>
+                  <% end %>
+                </li>
+                
+                <li class="nav-item">
+                  <%= link_to user_contacts_path,
+                      class: class_names(
+                        "nav-link",
+                        active: current_page?(user_contacts_path)
+                      ) do %>
+                    <i class="bi bi-people-fill me-2"></i>
+                    <span class="small">登録ユーザー</span>
+                  <% end %>
+                </li>
+                
+                <li class="nav-item">
+                  <%= link_to user_path(current_user),
+                      class: class_names(
+                        "nav-link",
+                        active: current_page?(user_path(current_user))
+                      ) do %>
+                    <i class="bi bi-person-circle me-2"></i>
+                    <span class="small">マイページ</span>
                   <% end %>
                 </li>
               </ul>
@@ -62,11 +115,15 @@
         <%= alert %>
       </div>
     <% end %>
-
-    <%= yield %>
     
-    <footer>
-      <p><small>&copy; 2027 Simple_Research</small></p>
+    <main>
+      <%= yield %>
+    </main>
+    
+    <footer class="border-top bg-body-tertiary">
+      <p class="text-body-secondary">
+        <small>&copy; 2027 Simple_Research</small>
+      </p>
     </footer>
     
   </body>
