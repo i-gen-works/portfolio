@@ -1,74 +1,83 @@
-<% if @researches.empty?%>
-  <p>リサーチはありません。</p>
-<% end %>
+<% if @researches.empty? %>
+  <div class="text-center text-secondary py-5">
+    <i class="bi bi-folder2-open fs-1" aria-hidden="true"></i>
+    <p class="mt-3">リサーチはありません。</p>
+  </div>
+  
+<% else %>
+  <div class="row g-4 index-row">
+    <% @researches.each do |research| %>
 
-<div class="row" >
-  <% @researches.each do |research| %>
-    <% research_recipient = @research_recipients[research.id] %>
-      <div class="c-h col-md-4 mb-3">
+      <% research_recipient = @research_recipients[research.id] %>
+
+      <div class="c-h col-12 col-md-6 col-lg-4">
         <div class="<%= class_names(
-          "card mt-4 mb-3", 
+          "card border-2 shadow index-card", 
           "border-primary": research.accepting?,
           "border-warning": research.closed?,
           "border-secondary": research.completed? || research.draft?
-        )%>">
+        ) %>">
 
-          <div class="card-header"><%= research.title %></div>
+          <h2 class="card-header fs-6 mb-0">
+            <%= research.title %>
+          </h2>
             
-            <div class="card-body mt-3">
-              <ul>
-                <li>
-                  依頼者：
-                  <%= research.user_id == current_user.id ? "マイリサーチ" : research.user.name %>
-                </li>
+          <div class="card-body mt-3 d-flex flex-column index-card-body">
+            <ul>
+              <li>
+                依頼者：
+                <%= research.user_id == current_user.id ? "マイリサーチ" : research.user.name %>
+              </li>
 
-                <li>依頼日：<%= research.created_at.strftime("%Y年%m月%d日 %H時%M分") %></li>
+              <li>依頼日：<%= research.sent_at&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %></li>
+              
+              <li>
+                回答期限：<%= research.deadline&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %>
                 
-                <li>
-                  回答期限：<%= research.deadline&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %>
-                  
-                  <%# 回答期限を過ぎている場合「期限超過」と表示 %>
+                <%# 回答期限を過ぎている場合「期限超過」と表示 %>
+                <div class="index-deadline-status text-end pt-3">
                   <% if research.deadline.present? &&
                         research.deadline <= Time.current &&
                         !research.completed? %>
-                    <span class="border border-danger text-danger rounded-pill p-1">期限超過</span>
+                    <span class="bg-danger text-white rounded-pill px-2 py-1">期限超過</span>
                   <% end %>
-                </li>
-                
+                </div>
+              </li>
+              
+              <li>
+                リサーチ状況：
+                <span class="<%= class_names(
+                  "border rounded-pill p-1",
+                  "border-primary text-primary": research.accepting?,
+                  "border-warning text-warning-emphasis": research.closed?,
+                  "border-secondary text-secondary": research.completed? || research.draft?
+                  ) %>">
+                  <%= research.r_status_japanese %>
+                </span>
+              </li>
+
+              <%# 回答者側のみ表示 %>
+              <% if current_user.id != research.user_id && research_recipient.present? %>
                 <li>
-                  リサーチ状況：
+                  回答状況：
                   <span class="<%= class_names(
                     "border rounded-pill p-1",
-                    "border-primary text-primary": research.accepting?,
-                    "border-warning text-warning": research.closed?,
-                    "border-secondary text-secondary": research.completed? || research.draft?
-                    ) %>">
-                    <%= research.r_status_japanese %>
-                  </span>
+                    "border-danger text-danger": research_recipient.unanswered?,
+                    "border-primary text-primary": research_recipient.answered?
+                  ) %>">
+                      <%= research_recipient.rr_status_japanese %>
+                    </span>
                 </li>
+              <% end %>
+            </ul>
 
-                <%# 回答者側のみ表示 %>
-                <% if current_user.id != research.user_id && research_recipient.present? %>
-                  <li>
-                    回答状況：
-                    <% if research_recipient.unanswered? %>
-                      <span class="border border-danger text-danger rounded-pill p-1">
-                        <%= research_recipient.rr_status_japanese %>
-                      </span>
-                    <% else %>
-                      <span class="border border-primary text-primary rounded-pill p-1">
-                        <%= research_recipient.rr_status_japanese %>
-                      </span>
-                    <% end %>
-                  </li>
-                <% end %>
-              </ul>
-              
-              <div class="index-show-btn">
-                <%= link_to "詳細表示", research_path(research), class: "btn btn-success index-btn-success"%>
-              </div>
-            </div>
+            <%= link_to "詳細表示",
+                research_path(research),
+                class: "btn btn-outline-success w-100 mt-auto",
+                aria: { label: "詳細表示:#{research.title}" } %>
+          </div>
         </div>
       </div>
-  <% end %>
-</div>
+    <% end %>
+  </div>
+<% end %>

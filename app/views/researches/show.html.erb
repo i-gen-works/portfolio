@@ -4,326 +4,48 @@
 
 <%# 依頼者のみ表示（編集・削除・完了ボタン） %>
 <% if @research.user_id == current_user.id %>
-  <div class="show-btns">
-    <%# 期限超過、または、リサーチ完了の場合は無効化 %>
-    <%= link_to edit_research_path(@research), 
-        class: class_names(
-          "btn btn-outline-success me-2",
-          disabled: !@research.draft? &&
-            (@research.deadline < Time.current || @research.completed?)
-        ) do 
-    %>
-      <i class="bi bi-pencil-square"></i>
-      編集
-    <% end %>
+  <%= render "show_requester_display_actions",
+      research: @research %>
 
-    <%= link_to research_path(@research), 
-        data: { turbo_method: :delete, turbo_confirm: "本当に消しますか？" },
-        class: "btn btn-outline-danger me-2" do
-    %>
-      <i class="bi bi-trash"></i>
-      削除
-    <% end %>
-
-    <%# リサーチ完了、または、下書きの場合は無効化 %>
-    <%= link_to complete_research_path(@research),
-        data: { turbo_method: :patch, turbo_confirm: "本当にリサーチを完了にしますか？" },
-        class: class_names(
-          "btn btn-outline-primary",
-          disabled: @research.completed? || @research.draft?
-        ) do
-    %>
-      <i class="bi bi-door-closed"></i>
-      リサーチ完了
-    <% end %>  
-  </div>
-
+<%# 回答者のみ表示（確認ボタン） %>
 <% else %>
-  <%# 回答者のみ表示（確認ボタン） %>
-  <div class="show-recipient-confirm-btn">
-    <%= link_to "確認したことを依頼者に通知",
-        confirm_research_research_recipient_path(@research, @research_recipient),
-        data: { turbo_method: :patch, turbo_confirm: "本当に依頼者に通知してよろしいですか？"},
-        class: class_names(
-          "btn btn-warning",
-          disabled: @research_recipient.confirmed_at.present? ||
-            @research_recipient.answered? ||
-            @research.completed?
-        )
-    %>
-  </div>
+  <%= render "show_respondent_display_action",
+      research: @research,
+      research_recipient: @research_recipient %>
 <% end %>
 
 <%# 依頼者・回答者双方に表示（リサーチの詳細） %>
-<table class="table table-bordered show-request-table">
-  <tbody>
-    <tr>
-      <th>依頼者</th>
-      <td><%= @research.user.name %></td>
-    </tr>
-    <tr>
-      <th>ユーザコード</th>
-      <td>@ <%= @research.user.user_code %></td>
-    </tr>
-    <tr>
-      <th class="show-table-body" >本文</th>
-      <td><%= simple_format(@research.body.presence || "未入力") %></td>
-    </tr>
-    <tr>
-      <th>添付ファイル</th>
-      <td>
-        <% if @research.files.attached? %>
-          <% @research.files.each do |file| %>
-            <%= link_to file.filename.to_s,
-                rails_blob_path(file, disposition: :attachment),
-                class: "p-1"
-            %>
-          <% end %>
-        <% else %>
-          添付ファイルなし
-        <% end %>
-      </td>
-    </tr>
-    <tr>
-      <th>依頼日</th>
-      <td>
-        <%= @research.created_at.strftime("%Y年%m月%d日 %H時%M分") %>
-      </td>
-    </tr>
-    <tr>
-      <th>回答期限</th>
-      <td>
-        <%= @research.deadline&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %>
-        
-        <%# 回答期限を過ぎている場合「期限超過」と表示 %>
-        <% if @research.deadline.present? &&
-              @research.deadline <= Time.current &&
-              !@research.completed? %>
-          <span class="border border-danger text-danger rounded-pill p-1 small">期限超過</span>
-        <% end %>
-      </td>
-    </tr>
-    <tr>
-      <th>リサーチ状況</th>
-      <td>
-        <% if @research.accepting? %>
-          <span class="border border-primary text-primary rounded-pill p-1">
-            <%= @research.r_status_japanese %>
-          </span>
-        <% elsif @research.closed? %>
-          <span class="border border-warning text-warning rounded-pill p-1">
-            <%= @research.r_status_japanese %>
-          </span>
-        <% else %>
-          <span class="border border-secondary text-secondary rounded-pill p-1">
-            <%= @research.r_status_japanese %>
-          </span>
-        <% end %>
-      </td>
-    </tr>
-    <%# 回答者のみ表示%>
-    <% if @research_recipient.present? %>
-      <tr>
-        <th>回答状況</th>
-        <td>
-          <% if @research_recipient.unanswered? %>
-            <span class="border border-danger text-danger rounded-pill p-1"><%= @research_recipient.rr_status_japanese %></span>
-          <% else %>
-            <span class="border border-primary text-primary rounded-pill p-1"><%= @research_recipient.rr_status_japanese %></span>
-          <% end %>
-        </td>
-      </tr>
-      <tr>
-        <th>現在の回答率</th>
-        <td>
-          <div class="progress" role="progressbar" 
-            aria-label="回答率"
-            aria-valuenow="<%= @answer_rate %>"
-            aria-valuemin="0"
-            aria-valuemax="100"
-          >
-            <div class=
-              "<%= class_names(
-                "progress-bar",
-                "bg-success": @answer_rate == 100
-                )%>" 
-              style="width: <%= @answer_rate %>%">
-              <%= @answer_rate %> %
-            </div>
-          </div>
-        </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+<div class="table-responsive">
+  <table class="table table-bordered show-request-table">
+    <tbody>
+      <%= render "show_display_table",
+          research: @research %>
+      
+      <%# 回答者のみ表示（回答状況・回答率）%>
+      <% if @research_recipient.present? %>
+        <%= render "show_respondent_display_table",
+            research_recipient: @research_recipient,
+            answer_rate: @answer_rate %>
+      <% end %>
+    </tbody>
+  </table>
+</div>
 
-<%# 依頼者のみ表示（回答状況一覧） %>
+<h3 class="show-list-title">回答状況</h3>
+
+<%# 依頼者のみ表示（一括ダウンロードボタン・回答率・回答状況一覧） %>
 <% if @research.user_id == current_user.id %>
-  <h3 class="show-list-title">回答状況</h3>
+  <%= render "show_requester_display_answers",
+      research: @research,
+      research_recipients: @research_recipients,
+      recipient_count: @recipient_count,
+      answered_count: @answered_count,
+      answer_rate: @answer_rate,
+      has_answer_files: @has_answer_files %>
 
-  <%# 依頼者のみ表示（一括ダウンロードボタン） %>
-  <div class="show-dl-btn mt-4">
-    <%= link_to download_files_research_path(@research),
-        class:class_names(
-          "btn btn-success",
-          disabled: !@has_answer_files
-          ),
-          data: { turbo: false } do
-    %>
-      <i class="bi bi-cloud-download"></i>
-        回答ファイルの一括ダウンロード
-    <% end %>
-  </div>
-  
-  <div class="show-progress-area">
-    <p class="text-muted">・現在の回答率（<%= @recipient_count %> 人中 <%= @answered_count %> 人が回答済み）</p>
-      <div class="progress" role="progressbar" 
-        aria-label="回答率"
-        aria-valuenow="<%= @answer_rate %>"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      >
-        <div class=
-          "<%= class_names("progress-bar", "bg-success": @answer_rate == 100) %>" 
-          style="width: <%= @answer_rate %>%">
-          <%= @answer_rate %> %
-        </div>
-      </div>
-  </div>
-
-  <%# 回答一覧テーブル %>
-  <div class="table-responsive">
-    <table class="table table-striped answer-table">
-      <thead>
-        <tr>
-          <th>回答者</th>
-          <th>ユーザコード</th>
-          <th>回答状況</th>
-          <th>確認状況</th>
-          <th>回答文</th>
-          <th>回答ファイル</th>
-          <th>回答日時</th>
-          <th>確認</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @research_recipients.each do |research_recipient| %>
-          <tr>
-            <td>
-              <%= research_recipient.user.name %>
-            </td>
-            <td>@ <%= research_recipient.user.user_code %></td>
-            <td>
-              <% if research_recipient.unanswered? %>
-                <span class="border border-danger text-danger rounded-pill p-1">
-                  <%= research_recipient.rr_status_japanese %>
-                </span>
-              <% else %>
-                <span class="border border-primary text-primary rounded-pill p-1">
-                  <%= research_recipient.rr_status_japanese %>
-                </span>
-              <% end %>
-            </td>
-            <td>
-              <%= research_recipient.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %>
-            </td>
-            <td>
-              <%= simple_format(research_recipient.answer&.content || "-") %>
-            </td>
-            <td>
-              <% if research_recipient.unanswered? %>
-                -
-              <% elsif research_recipient.answer.files.attached? %>
-                <ul>
-                  <% research_recipient.answer.files.each do |file| %>
-                    <li><%= link_to file.filename.to_s, rails_blob_path(file, disposition: :attachment) %></li>
-                  <% end %>
-                </ul>
-              <% else %>
-                添付ファイルなし
-              <% end %>
-            </td>
-            <td>
-              <%= research_recipient.answer&.created_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %>
-            </td>
-            <td>
-              <% if research_recipient.answer.present? %>
-                <% if research_recipient.confirmed_at.present? %>
-                  <%= research_recipient.confirmed_at.strftime("%Y年%m月%d日 %H時%M分") %><br />
-                  ＜確認済み＞
-                <% else %>
-                  <%= link_to "回答を確認", confirm_research_research_recipient_answer_path(@research, research_recipient),
-                    data: { turbo_method: :patch, turbo_confirm: "本当に回答者に通知してよろしいですか？" },
-                    class: "btn btn-primary"
-                  %>
-                <% end %>  
-              <% end %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
-
-<%# 回答者のみ表示（回答ボタン・回答内容） %>
-<% if @research_recipient.present? %>
-  <%# 回答ボタン（回答済み、または、リサーチ完了の場合は無効化） %>
-  <div class="mt-4">
-    <%= link_to new_research_research_recipient_answer_path(@research, @research_recipient),
-        class: class_names(
-          "btn btn-warning fw-bold show-answer-btn",
-          disabled: @research_recipient.answered? || @research.completed?
-        ) do
-    %>
-      <i class="bi bi-envelope-arrow-up p-2"></i>
-        回答する
-    <% end %>
-  </div>
-
-  <%# 回答内容の表示 %>
-  <h3 class="show-list-title">回答内容</h3>
-
-  <div class="table-responsive">
-    <table class="table table-striped-columns answer-table">
-      <thead>
-        <tr>
-          <th>回答文</th>
-          <th>回答ファイル</th>
-          <th>回答日時</th>
-          <th>依頼者の確認状況</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <% if @research_recipient.unanswered? %>
-              まだ回答していません
-            <% else %>
-              <%= simple_format(@research_recipient.answer.content) %>
-            <% end %>
-          </td>
-          <td>
-            <% if @research_recipient.unanswered? %>
-              未回答
-            <% elsif @research_recipient.answer.files.attached? %>
-              <ul>
-                <% @research_recipient.answer.files.each do |file| %>
-                  <li><%= link_to file.filename.to_s, rails_blob_path(file, disposition: :attachment) %></li>
-                <% end %>
-              </ul>
-            <% else %>
-              添付ファイルなしで回答
-            <% end %>
-          </td>
-          <td>
-            <%= @research_recipient.answer&.created_at&.strftime("%Y年%m月%d日 %H時%M分") || "未回答" %>
-          </td>
-          <td>
-            <%= @research_recipient.answer&.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+<%# 回答者のみ表示（回答ボタン・回答状況） %>
+<% else %>
+  <%= render "show_respondent_display_answer",
+      research: @research,
+      research_recipient: @research_recipient %>
 <% end %>

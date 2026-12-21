@@ -1,0 +1,27 @@
+// トップページ
+.top-header {
+  width: 100%;
+  margin-right: auto;
+  margin-left: auto;
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+.top-header-actions {
+  margin-right: 5%;
+}
+.top-titles {
+  text-align: center;
+}
+.main-title {
+  font-family: serif;
+}
+.top-section-title,
+.card-title {
+  text-align: center;
+}
+.illustration {
+  width: 100%;
+  object-fit: contain;
+  padding: 10px;
+}

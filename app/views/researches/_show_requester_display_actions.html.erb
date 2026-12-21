@@ -1,0 +1,39 @@
+<div class="d-flex justify-content-end align-items-center gap-2 flex-wrap show-btns">
+  
+  <%# 期限超過、または、リサーチ完了の場合は無効化 %>
+  <%= link_to edit_research_path(research), 
+      class: class_names(
+        "btn btn-outline-success me-2",
+        disabled: !research.draft? &&
+          (research.deadline <= Time.current || research.completed?)
+      ) do %>
+
+    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+    編集
+  <% end %>
+
+  <%= button_to research_path(research), 
+      method: :delete,
+      form: {
+        data: { turbo_confirm: "本当に削除しますか？" }
+      },
+      class: "btn btn-outline-danger me-2" do %>
+
+    <i class="bi bi-trash" aria-hidden="true"></i>
+    削除
+  <% end %>
+
+  <%# リサーチ完了、または、下書きの場合は無効化 %>
+  <%= button_to complete_research_path(research),
+      method: :patch,
+      form: {
+        data: { turbo_confirm: "本当にリサーチを完了にしますか？" }
+      },
+      class: "btn btn-outline-primary",
+      disabled: research.completed? || research.draft? do %>
+
+    <i class="bi bi-door-closed" aria-hidden="true"></i>
+    リサーチ完了
+  <% end %>  
+</div>
+

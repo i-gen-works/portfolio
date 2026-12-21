@@ -1,0 +1,16 @@
+<div class="text-end mb-1">
+  <%= answer_rate %> %
+</div>
+
+<div class="progress"
+     role="progressbar"
+     aria-label="回答率"
+     aria-valuenow="<%= answer_rate %>"
+     aria-valuemin="0"
+     aria-valuemax="100">
+
+  <div class=
+    "<%= class_names("progress-bar", "bg-success": answer_rate == 100) %>" 
+    style="width: <%= answer_rate %>%">
+  </div>
+</div>

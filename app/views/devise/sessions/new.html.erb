@@ -1,26 +1,62 @@
-<h2>Log in</h2>
+<div class="mt-5 mb-5 sign-page">
+  <div class="border shadow sign-card">
+    <%= form_with model: @user, url: user_session_path, local: true do |f| %>
+      <h1 class="fs-4 text-center">ログイン</h1>
 
-<%= form_with model: @user, url: user_session_path, local: true do |f| %>
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "example@example.com" %></p>
-  </div>
+      <div class="mt-3">
+        <%= f.label :email, class: "form-label" %>
+        <%= f.email_field :email,
+            class: "form-control",
+            autofocus: true,
+            autocomplete: "email",
+            placeholder: "example@example.com"%>
+      </div>
 
-  <div class="field">
-    <p><%= f.label :password %></p>
-    <p><%= f.password_field :password, autocomplete: "current-password" %></p>
-  </div>
+      <div class="mt-3">
+        <%= f.label :password, class: "form-label" %>
+        <%= f.password_field :password, class: "form-control",
+            autocomplete: "current-password" %>
+      </div>
 
-  <% if devise_mapping.rememberable? %>
-    <div class="field">
-      <p><%= f.check_box :remember_me %></p>
-      <p><%= f.label :remember_me %></p>
+      <% if devise_mapping.rememberable? %>
+        <div class="form-check mt-3">
+          <p>
+            <%= f.check_box :remember_me,
+                class: "form-check-input" %>
+          </p>
+          <p>
+            <%= f.label :remember_me,
+                "ログインしたままにする",
+                class: "form-check-label"%>
+          </p>
+        </div>
+      <% end %>
+
+      <div class="mt-3">
+        <%= f.submit "ログイン", class:"btn btn-success w-100" %>
+      </div>
+    <% end %>
+
+    <div class="mt-3 text-center">
+      <%= link_to "パスワードをお忘れですか？",
+          new_password_path(resource_name) %>
+    
+      <hr class="my-4">
+
+      <p class="text-secondary">
+        アカウントをお持ちではないですか？
+      </p>
+
+      <%= link_to "新規登録",
+          new_registration_path(resource_name),
+          class: "btn btn-outline-primary w-100" %>
+      
+      <div class="mt-4">
+        <%= link_to root_path, class: "text-secondary text-decoration-none" do %>
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
+          トップページに戻る
+        <% end %>
+      </div> 
     </div>
-  <% end %>
-
-  <div class="actions">
-    <%= f.submit "Log in" %>
   </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+</div>
