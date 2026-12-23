@@ -99,7 +99,7 @@ class ResearchesController < ApplicationController
 
   def index
     # タブ、フィルター、ソートの表示設定
-    @role = %w[requester respondent draft].include?(params[:role]) ?
+    @role = %w[requester respondent draft favorite].include?(params[:role]) ?
             params[:role] : "requester" # 初期値：「マイリサーチ」タブ
     @filter = %w[all unfinished completed].include?(params[:filter]) ?
               params[:filter] : "all" # 初期値：「すべてのリサーチ」を表示
@@ -135,8 +135,14 @@ class ResearchesController < ApplicationController
     when "respondent" # 下書き以外の回答依頼をされているリサーチ
       @researches = @researches.where(id: current_user.received_researches.select(:id))
                                .where.not(r_status: :draft)
+
     when "draft" # 自分が作成した下書き
       @researches = @researches.where(user_id: current_user.id, r_status: :draft)
+
+    when "favorite"
+      @researches = @researches.where(
+        id: current_user.favorites.select(:research_id)
+      ).where.not(r_status: :draft)
     end
 
     # フィルターの表示条件
@@ -170,6 +176,21 @@ class ResearchesController < ApplicationController
     @research_recipients = current_user.research_recipients
                                        .where(research_id: @researches.map(&:id))
                                        .index_by(&:research_id)
+
+    # お気に入り情報
+    @favorite_research_ids = current_user.favorites
+                                         .where(
+                                          research_id: @researches.map(&:id)
+                                         )
+                                         .pluck(:research_id)
+                                         .to_set
+
+    # 新着通知情報
+    @new_arrival_research_ids = current_user.research_recipients
+                                .new_arrivals
+                                .where(research_id: @researches.map(&:id))
+                                .pluck(:research_id)
+                                .to_set
   end
 
   def show
@@ -194,6 +215,10 @@ class ResearchesController < ApplicationController
       @recipient_count = @research.research_recipients.count # 回答者のカウント
       @answered_count = @research.research_recipients.answered.count # 回答者のうち回答済をカウント
     end
+
+    @favorited = current_user.favorites.exists?(
+      research_id: @research.id
+    )
 
     # 回答率の計算
     @answer_rate = if @recipient_count.zero? # 0除算の除外の場合、0%とする

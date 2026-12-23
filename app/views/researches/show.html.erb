@@ -2,6 +2,12 @@
 
 <h2 class="show-title"><%= @research.title %></h2>
 
+<%= render "favorites/favorite_button",
+    research: @research,
+    favorited: @favorited,
+    source: "show",
+    index_params: {} %>
+
 <%# 依頼者のみ表示（編集・削除・完了ボタン） %>
 <% if @research.user_id == current_user.id %>
   <%= render "show_requester_display_actions",

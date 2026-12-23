@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_143344) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_090933) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -46,6 +46,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_143344) do
     t.datetime "updated_at", null: false
     t.datetime "confirmed_at"
     t.index ["research_recipient_id"], name: "index_answers_on_research_recipient_id", unique: true
+  end
+
+  create_table "favorites", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "research_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["research_id"], name: "index_favorites_on_research_id"
+    t.index ["user_id", "research_id"], name: "index_favorites_on_user_id_and_research_id", unique: true
+    t.index ["user_id"], name: "index_favorites_on_user_id"
   end
 
   create_table "research_recipients", force: :cascade do |t|
@@ -99,6 +109,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_143344) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "answers", "research_recipients"
+  add_foreign_key "favorites", "researches"
+  add_foreign_key "favorites", "users"
   add_foreign_key "research_recipients", "researches"
   add_foreign_key "research_recipients", "users"
   add_foreign_key "researches", "users"

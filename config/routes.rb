@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
   resources :researches do
+    resource :favorite, only: [ :create, :destroy ], controller: :favorites
+
     collection do
       get :search_user
       post :add_user
@@ -15,6 +17,7 @@ Rails.application.routes.draw do
     resources :research_recipients, only: [] do
       member do
         patch :confirm
+        patch :view
       end
 
       resource :answer, only: [ :new, :create ] do

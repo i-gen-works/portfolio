@@ -1,34 +1,42 @@
 class Research < ApplicationRecord
   include FileValidatable
 
+  # アソシエージョン関係
   has_many :research_recipients, dependent: :destroy
   has_many :respondents, through: :research_recipients, source: :user
   has_many_attached :files
+  has_many :favorites, dependent: :destroy
+  has_many :favorited_users, through: :favorites, source: :user
   belongs_to :user
 
+  # リサーチ名関係
   validates :title, presence: true, length: { maximum: 50 }
 
-  validates :body, presence: true, unless: :draft? # 下書き以外では必須
-  validates :body, length: { maximum: 500 }, allow_nil: true # nilの場合は文字数チェックを省略
+  # 本文関係
+  validates :body, presence: true, unless: :draft?
+  validates :body, length: { maximum: 500 }, allow_nil: true
 
-  validates :deadline, presence: true, unless: :draft? # 下書き以外では必須
+  # 回答期限関係
+  validates :deadline, presence: true, unless: :draft?
   validates :deadline,
-            comparison: { greater_than: -> { Time.current } }, # 回答期限は現在日時より未来であること
-            allow_nil: true, # nilの場合は、回答期限の時系列チェックは省略
-            if: :deadline_validation_required? # "deadline_validation_required?"メソッドが"true"の場合のみ発動
+            comparison: { greater_than: -> { Time.current } },
+            allow_nil: true,
+            if: :deadline_validation_required?
 
-  validates :sent_at, absence: true, if: :draft? # 下書きの場合は値を空とする
+  # 送信日時関係
+  validates :sent_at, absence: true, if: :draft?
   validates :sent_at, presence: true, unless: :draft?
+  validate :sent_at_unchangeable,
+           on: :update,
+           if: :will_save_change_to_sent_at?
 
+
+  # リサーチステータス関係
   enum :r_status, { accepting: 0, closed: 1, completed: 2, draft: 3 },
                   validate: true
   validate :valid_r_status_transition,
            on: :update,
            if: :will_save_change_to_r_status?
-
-  validate :sent_at_unchangeable,
-           on: :update,
-           if: :will_save_change_to_sent_at?
 
   # "r_status"の日本語表示対応
   def r_status_japanese

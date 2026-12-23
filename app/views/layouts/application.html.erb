@@ -7,6 +7,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Simple_Research">
     <meta name="mobile-web-app-capable" content="yes">
+
+    <% if user_signed_in? %>
+      <meta name="turbo-cache-control" content="no-cache">
+    <% end %>
+
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -82,7 +87,7 @@
                     <span class="small">登録ユーザー</span>
                   <% end %>
                 </li>
-                
+
                 <li class="nav-item">
                   <%= link_to user_path(current_user),
                       class: class_names(

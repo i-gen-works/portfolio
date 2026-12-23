@@ -30,6 +30,10 @@ class User < ApplicationRecord
   # ユーザー名関係
   validates :name, presence: true, length: { maximum: 20 }
 
+  # お気に入り登録関係
+  has_many :favorites, dependent: :destroy
+  has_many :favorite_researches, through: :favorites, source: :research
+
   private
 
   # ユーザーコードの変更を禁止

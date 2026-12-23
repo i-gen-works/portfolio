@@ -19,8 +19,8 @@
 </div>
 
 <%# タブの表示 %>
-<ul class="nav nav-tabs nav-fill index-nav">
-  <li class="nav-item mt-2">
+<ul class="nav nav-tabs nav-fill mt-2 index-nav">
+  <li class="nav-item">
     <%= link_to "マイリサーチ一覧",
         researches_path(role: "requester"),
         class: class_names(
@@ -32,9 +32,8 @@
         } %>
   </li>
 
-  <li class="nav-item mt-2">
-    <%= link_to "回答依頼一覧",
-        researches_path(role: "respondent"),
+  <li class="nav-item">
+    <%= link_to "回答依頼一覧", researches_path(role: "respondent"),
         class: class_names(
           "nav-link",
           active: @role == "respondent"
@@ -44,7 +43,7 @@
         } %>
   </li>
 
-  <li class="nav-item mt-2">
+  <li class="nav-item">
     <%= link_to "下書き一覧",
         researches_path(role: "draft"),
         class: class_names(
@@ -53,6 +52,18 @@
         ),
         aria: {
           current: @role == "draft" ? "page" : nil
+        } %>
+  </li>
+
+  <li class="nav-item">
+    <%= link_to "お気に入り",
+        researches_path(role: "favorite"),
+        class: class_names(
+          "nav-link",
+          active: @role == "favorite"
+        ),
+        aria: {
+          current: @role == "favorite" ? "page" : nil
         } %>
   </li>
 </ul>

@@ -1,0 +1,22 @@
+<% unless research.draft? %>
+  <div id="favorite_button_<%= research.id %>" class="favorite_button">
+
+    <%= button_to research_favorite_path(research),
+        method: favorited ? :delete : :post,
+        params: index_params.merge(source: source),
+        class: "btn favorite-star-btn",
+        form:{ class: "m-0" },
+        title: favorited ? "お気に入り解除" : "お気に入り登録",
+        aria: {
+          label: favorited ? "お気に入り解除" : "お気に入り登録",
+          pressed: favorited.to_s
+        } do %>
+
+      <i class="<%= class_names(
+        "bi",
+        "bi-star-fill text-warning": favorited,
+        "bi-star text-secondary": !favorited
+      ) %>" aria-hidden="true"></i>
+    <% end %>
+  </div>
+<% end %>
