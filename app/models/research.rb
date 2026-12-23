@@ -26,6 +26,10 @@ class Research < ApplicationRecord
   # 送信日時関係
   validates :sent_at, absence: true, if: :draft?
   validates :sent_at, presence: true, unless: :draft?
+  validate :sent_at_unchangeable,
+           on: :update,
+           if: :will_save_change_to_sent_at?
+
 
   # リサーチステータス関係
   enum :r_status, { accepting: 0, closed: 1, completed: 2, draft: 3 },
@@ -33,10 +37,6 @@ class Research < ApplicationRecord
   validate :valid_r_status_transition,
            on: :update,
            if: :will_save_change_to_r_status?
-
-  validate :sent_at_unchangeable,
-           on: :update,
-           if: :will_save_change_to_sent_at?
 
   # "r_status"の日本語表示対応
   def r_status_japanese

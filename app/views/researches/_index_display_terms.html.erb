@@ -33,8 +33,7 @@
   </li>
 
   <li class="nav-item">
-    <%= link_to "回答依頼一覧",
-        researches_path(role: "respondent"),
+    <%= link_to "回答依頼一覧", researches_path(role: "respondent"),
         class: class_names(
           "nav-link",
           active: @role == "respondent"

@@ -1,25 +1,51 @@
 class ResearchRecipient < ApplicationRecord
+  # アソシエーション関係
   belongs_to :user
   belongs_to :research
   has_one :answer, dependent: :destroy
 
   validates :user_id, uniqueness: { scope: :research_id }
 
+  # 回答ステータス関係
   enum :rr_status, { unanswered: 0, answered: 1 }, validate: true
   validate :valid_rr_status_transition,
            on: :update,
-           if: :will_save_change_to_rr_status? # "rr_status"の値が変更される場合のみ発動
+           if: :will_save_change_to_rr_status?
 
   validate :answer_status_consistency
 
+  # 確認日時関係
   validate :confirmed_at_unchangeable,
            on: :update,
-           if: :will_save_change_to_confirmed_at? # "confirmed_at"の値が変更される場合のみ発動
+           if: :will_save_change_to_confirmed_at?
   validate :confirmed_at_not_allowed_for_draft
   validate :confirmed_at_chronology, if: :confirmed_at?
 
-  around_destroy :allow_answer_destruction, prepend: true # 削除処理の前後で実施
+  around_destroy :allow_answer_destruction, prepend: true
 
+  # 通知の有効期間
+  NOTIFICATION_PERIOD = 3.days
+
+  # 検索条件の設定
+  scope :new_arrivals, -> {
+    threshold = NOTIFICATION_PERIOD.ago
+
+    # researchesテーブルとの結合
+    joins(:research)
+      .where.not(
+        researches: { r_status: [ :draft, :completed ] }
+      )
+      .where.not(
+        researches: { sent_at: nil }
+      )
+      .where(
+        "researches.sent_at > :threshold OR " \
+        "research_recipients.created_at > :threshold",
+        threshold: threshold
+      )
+  }
+
+  # 回答ステータスの日本語変換
   def rr_status_japanese
     { "unanswered" => "未回答", "answered" => "回答済" }[rr_status]
   end

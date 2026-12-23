@@ -177,12 +177,20 @@ class ResearchesController < ApplicationController
                                        .where(research_id: @researches.map(&:id))
                                        .index_by(&:research_id)
 
+    # お気に入り情報
     @favorite_research_ids = current_user.favorites
                                          .where(
                                           research_id: @researches.map(&:id)
                                          )
                                          .pluck(:research_id)
                                          .to_set
+
+    # 新着通知情報
+    @new_arrival_research_ids = current_user.research_recipients
+                                .new_arrivals
+                                .where(research_id: @researches.map(&:id))
+                                .pluck(:research_id)
+                                .to_set
   end
 
   def show
