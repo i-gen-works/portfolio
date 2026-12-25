@@ -6,6 +6,7 @@ Rails.application.routes.draw do
       get :search_user
       post :add_user
       post :remove_user
+      post :add_group
     end
 
     member do
@@ -33,6 +34,8 @@ Rails.application.routes.draw do
       get :search
     end
   end
+
+  resources :groups, except: [ :show ]
 
   devise_for :users
   resources :users, only: [ :show, :edit, :update ]
