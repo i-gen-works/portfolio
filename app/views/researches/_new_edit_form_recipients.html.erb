@@ -1,0 +1,164 @@
+<%# 部分更新設定 %>
+<%= turbo_frame_tag "recipient_form" do %>
+
+  <%# エラーメッセージ %>
+  <% if recipient_error.present? %>
+    <div class="alert alert-danger mt-3" role="alert">
+      <%= recipient_error %>
+    </div>
+  <% end %>
+
+  <%# 完了、期限超過後の回答者変更を禁止 %>
+  <% unless recipient_form_disabled %>
+
+    <%# 検索フォーム %>
+    <%= form_with url: search_user_researches_path, method: :get do |f| %>
+
+      <%# 編集画面の場合そのリサーチIDを保持 %>
+      <% if research.persisted? %>
+        <%= hidden_field_tag :id, research.id, id: nil %>
+      <% end %>
+
+      <div class="input-group">
+        <%= f.text_field :user_code,
+            class: "form-control",
+            id: "user_code",
+            placeholder: "ユーザーコードを検索",
+            aria: { label: "ユーザーコード" } %>
+
+        <%# すでに追加している回答者情報を保持 %>
+        <% user_ids.each do |user_id| %>
+          <%= hidden_field_tag "user_ids[]", user_id, id: nil %>
+        <% end %>
+        
+        <%= f.submit "検索", class:"btn btn-secondary px-3" %>
+      </div>
+
+      <p class="form-text mb-0">
+        ユーザーコードの完全一致検索
+      </p>
+    <% end %>
+
+    <%# 検索結果の表示 %>
+    <% if user.present? || params[:user_code].present? %>
+      <div class="border rounded-3 overflow-hidden mt-3">
+        
+        <%# 見出し %>
+        <div class="bg-body-tertiary border-bottom p-3">
+          <h6 class="fw-bold mb-0">
+            <i class="bi bi-search me-2" aria-hidden="true"></i>
+            検索結果
+          </h6>
+        </div>
+
+        <%# 検索結果の表示 %>
+        <% if user.present? %>
+        <div class="d-flex align-items-center
+                    justify-content-between gap-3 p-3">
+
+          <div>
+            <ul class="mb-0">
+              <li>
+                <%= user.name %>(<%= user.user_code %>)
+              </li>
+            </ul>
+          </div>
+
+        <%= render "new_edit_add_recipient",
+            research: research,
+            user: user,
+            user_ids: user_ids %>
+        </div>
+
+        <%# 検索結果がない場合 %>
+        <% else %>
+          <div class="p-3 text-danger small">
+            ユーザーコードが見つかりませんでした。
+          </div>
+        <% end %>
+      </div> 
+    <% end %>
+
+    <%# 登録ユーザー一覧 %>
+    <%= render "new_edit_registered_users",
+        registered_users: @registered_users,
+        research: research,
+        user_ids: user_ids %>
+  <% end %>
+
+  <%# 回答者一覧 %>
+  <div class="border border-success rounded-3 overflow-hidden mt-3">
+  
+    <div class="bg-success-subtle border-bottom p-3
+                d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold text-success mb-0">
+        <i class="bi bi-people-fill me-2" aria-hidden="true"></i>
+        回答者一覧
+      </h6>
+
+      <span class="text-success small">
+        <%= users.size %>人
+      </span>
+    </div>
+
+    <% if users.present? %>
+      <div class="respondent-list">
+
+        <% users.each do |user| %>
+          
+          <%# 回答者の表示 %>
+          <div class="d-flex align-items-center gap-3 p-3
+                      recipient-user-row">
+            
+            <i class="bi bi-person fs-5 text-secondary" aria-hidden="true"></i>
+            
+            <div class="recipient-user-info flex-grow-1">
+              <span class="fw-bold">
+                <%= user.name %>(<%= user.user_code %>)
+              </span>
+            </div>
+            
+            <%# 回答済の場合 %>
+            <% if answered_user_ids.include?(user.id) %>
+              <span class="text-secondary small text-nowrap">
+                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                回答済
+            </span>
+            
+            <%# 回答者を削除する場合 %>
+            <% elsif !recipient_form_disabled %>
+              <%= form_with url: remove_user_researches_path, method: :post do %>
+            
+                <%# 編集画面の場合、research.idを取得 %>
+                <% if research.persisted? %>
+                  <%= hidden_field_tag :id, research.id, id: nil %>
+                <% end %>
+
+                <% user_ids.each do |user_id| %>
+                  <%= hidden_field_tag "user_ids[]", user_id, id: nil %>
+                <% end %>
+                
+                <%= hidden_field_tag :user_id, user.id, id: nil %>
+                  
+                <%= button_tag type: "submit",
+                    class: "btn btn-sm text-danger",
+                    aria: { label: "#{user.name}を回答者から削除"} do %>
+                  <i class="bi bi-x-circle" aria-hidden="true"></i>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-secondary small text-center p-3 mb-0">
+        回答者が設定されていません。
+      </p>
+    <% end %>
+  </div>
+
+  <%# リサーチ内容作成・編集フォームに回答者IDを渡す%>
+  <% user_ids.each do |user_id| %>
+    <%= hidden_field_tag "user_ids[]", user_id, form: "research_form", id: nil %>
+  <% end %>
+<% end %>

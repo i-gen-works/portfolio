@@ -1,0 +1,47 @@
+<div class="border rounded-3 overflow-hidden mt-3">
+
+  <%# 見出し %>
+  <div class="bg-body-tertiary border-bottom p-3
+              d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0">
+        <i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>
+        登録ユーザー一覧
+      </h6>
+  
+    <%# 登録ユーザー数の表示 %>
+    <span class="text-secondary small">
+      <%= registered_users.size %>人
+    </span>
+  </div>
+
+  <%# 登録ユーザー一覧 %>
+  <% if registered_users.present? %>
+    <div class="respondent-list">
+
+      <% registered_users.each do |user| %>
+        <div class="d-flex align-items-center gap-3 p-3
+                    recipient-user-row">
+          <i class="bi bi-person fs-5 text-secondary" aria-hidden="true"></i>
+
+          <%# ユーザー名・ユーザーコードの表示 %>
+          <div class="recipient-user-info flex-grow-1">
+            <div class="fw-bold">
+              <%= user.name %>(<%= user.user_code %>)
+            </div>
+          </div>
+
+          <%# 回答者追加フォーム %>
+          <%= render "new_edit_add_recipient",
+            research: research,
+            user: user,
+            user_ids: user_ids %>
+        </div>
+      <% end %>
+    </div>
+
+  <% else %>
+    <p class="text-secondary small text-center p-3 mb-0">
+      登録ユーザーがいません。
+    </p>
+  <% end %>
+</div>

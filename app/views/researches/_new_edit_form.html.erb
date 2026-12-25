@@ -1,0 +1,43 @@
+<div class="new-edit-form">
+
+  <%# エラーメッセージの表示 %>
+  <%= render "new_edit_form_errors", research: research %>
+
+  <div class="row g-4">
+
+    <%# リサーチ内容入力 %>
+    <div class="col-12 col-lg-7">
+      <section class="research-form-panel">
+        <h2 class="research-form-heading">
+          <i class="bi bi-clipboard-plus-fill me-2 text-black" aria-hidden="true"></i>
+          <%= research.persisted? ? "リサーチの編集" : "リサーチ新規作成" %>
+        </h2>
+
+        <%# リサーチ作成・編集フォーム %>
+        <%= render "new_edit_form_research",
+            research: research,
+            reselect_files: @reselect_files %>
+      </section>
+    </div>
+  
+    <%# 回答者設定 %>
+    <div class="col-12 col-lg-5">
+      <section class="research-form-panel">
+        <h2 class="research-form-heading">
+          <i class="bi bi-person-up me-2 text-black" aria-hidden="true"></i>
+          回答者設定
+        </h2>
+
+        <%# 回答者設定フォーム %>
+        <%= render "new_edit_form_recipients",
+            recipient_error: @recipient_error,
+            recipient_form_disabled: @recipient_form_disabled,
+            research: research,
+            user_ids: @user_ids,
+            user: @user,
+            users: @users,
+            answered_user_ids: @answered_user_ids %>
+      </section>
+    </div>
+  </div>
+</div>
