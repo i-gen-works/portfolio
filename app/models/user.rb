@@ -17,6 +17,9 @@ class User < ApplicationRecord
     foreign_key: :contact_id,
     dependent: :destroy
 
+  # グループ関連
+  has_many :groups, dependent: :destroy
+
   # ユーザーコード関連
   validates :user_code,
     presence: true,
