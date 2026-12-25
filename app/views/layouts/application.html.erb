@@ -81,7 +81,7 @@
                   <%= link_to user_contacts_path,
                       class: class_names(
                         "nav-link",
-                        active: current_page?(user_contacts_path)
+                        active: controller_name.in?(["user_contacts", "groups"])
                       ) do %>
                     <i class="bi bi-people-fill me-2"></i>
                     <span class="small">登録ユーザー</span>
