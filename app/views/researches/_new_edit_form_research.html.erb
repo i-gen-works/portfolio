@@ -1,0 +1,133 @@
+<%= form_with model: research, local: true, id: "research_form" do |f| %>
+  
+  <%# リサーチ名 %>
+  <div class="form-floating mb-4">
+    <%= f.text_field :title,
+        class: "form-control",
+        placeholder: "リサーチ名を入力",
+        maxlength: 50 %>
+
+    <%= f.label :title, "リサーチ名（50文字以内）" %>
+  </div>
+
+  <%# 本文 %>
+  <div class="form-floating mb-4">
+    <%= f.text_area :body,
+        class: "form-control new-edit-body",
+        placeholder: "本文を入力",
+        maxlength: 500 %>
+
+    <%= f.label :body, "本文（500文字以内）" %>
+  </div>
+  
+  <%# 回答期限 %>
+  <div class="mb-4">
+    <%= f.label :deadline, "回答期限",
+        class: "form-label fw-bold" %>
+    <%= f.datetime_field :deadline,
+        class: "form-control new-edit-deadline" %>
+  </div>
+
+  <%# ファイルの添付 %>
+  <div class="mt-1 new-edit-attached-area">
+    <%= f.label :files, "ファイルを添付",
+        class: "mt-4 text-secondary",
+        for: "request-files" %>
+    
+    <%# ファイルを添付したリサーチの保存・更新失敗時の対応 %>
+    <%# 新規作成の場合 %>
+    <% if research.new_record? &&
+          research.errors.any? &&
+          research.files.attached? %>
+
+      <p class="text-danger small mt-2 mb-1">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        リサーチの保存に失敗しました。<br />
+        ファイルを再選択してください。
+      </p>
+    
+    <%# 編集の場合 %>
+    <% elsif research.persisted? &&
+             research.errors.any? &&
+             reselect_files %>
+
+      <p class="text-danger small mt-2 mb-1">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        リサーチの更新に失敗しました。<br />
+        追加するファイルを再選択してください。
+      </p>
+    <% end %>
+    
+    <%# Stimulusコントローラーとの紐付け %>
+    <div data-controller="file-upload">
+      <div class="file-drop-area mt-1" 
+          data-action="
+          dragover->file-upload#dragOver
+          dragleave->file-upload#dragLeave
+          drop->file-upload#drop">
+
+        <i class="bi bi-file-earmark-arrow-up fs-1" aria-hidden="true"></i>
+        <p>ファイルをドラッグ＆ドロップ</p>
+        <p class="text-secondary small">または</p>
+        
+        <div class="mt-4 mb-4">
+          <%= f.file_field :files,
+              class: "visually-hidden",
+              multiple: true,
+              id: "request-files",
+              data: { action: "change->file-upload#select" } %>
+
+          <label for="request-files" class="btn btn-outline-secondary">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+            ファイルを選択
+          </label>
+        </div>
+      </div>
+
+      <%# ファイル名の表示 %>
+      <div class="mt-2" data-file-upload-target="fileList"></div>
+    </div>
+  </div>
+
+  <%# ファイルを添付したリサーチの編集画面での処理 %>
+  <% if research.persisted? && research.files.attached? %>
+    <div class="mt-3">
+      <p>現在の添付ファイル</p>
+
+      <% research.files.each do |file| %>
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+      
+          <%= link_to file.filename, rails_blob_path(file, disposition: "attachment"), class: "me-2" %>
+      
+          <%= link_to remove_file_research_path(research, file_id: file.id),
+              data: { turbo_method: :delete },
+              class: "btn btn-sm text-danger",
+              aria: { label: "#{file.filename}を削除" } do %>
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# ボタン %>
+  <div class="d-flex justify-content-center gap-3 mt-4">
+    <%# 新規作成・編集完了の場合 %>
+    <%= f.button type: "submit", name: "send",
+        class: "btn btn-outline-success fw-bold" do %>
+      <i class="bi bi-send me-2" aria-hidden="true"></i>
+      <%= research.persisted? && !research.draft? ? "編集する" : "送信する" %>
+    <% end %>
+
+    <%# 下書き保存の場合 %>
+    <% if research.new_record? || research.draft? %>
+      <%= f.button type: "submit", name: "draft",
+          class: "btn btn-outline-secondary fw-bold",
+          disabled: research.persisted? do %>
+        <i class="bi bi-send-dash me-2" aria-hidden="true"></i>
+        下書き保存
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

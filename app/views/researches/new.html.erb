@@ -1,12 +1,4 @@
 <h1 class="page-title">リサーチの新規作成</h1>
 
-<div class="new-form border">
-  <%# エラーメッセージ %>
-  <%= render "new_edit_display_errors" %>
-  
-  <%# 回答者選択 %>
-  <%= render "new_edit_display_recipients" %>
-  
-  <%# リサーチ内容入力 %>
-  <%= render "new_edit_display_research" %>
-</div>
+<%# 新規作成・編集画面の共通フォーム %>
+<%= render "new_edit_form", research: @research %>

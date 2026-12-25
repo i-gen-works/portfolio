@@ -1,0 +1,34 @@
+<%# 追加作業 %>
+<%= form_with url: add_user_researches_path, method: :post do %>
+
+  <%# 編集画面の場合、リサーチIDを保持 %>
+  <% if research.persisted? %>
+    <%= hidden_field_tag :id, research.id, id: nil %>
+  <% end %>
+
+  <%# 追加対象のユーザーID %>
+  <%= hidden_field_tag :user_id, user.id, id: nil %>
+
+  <%# 既に追加した回答者IDを保持 %>
+  <% user_ids.each do |user_id| %>
+    <%= hidden_field_tag "user_ids[]", user_id, id: nil %>
+  <% end %>
+
+  <%# 追加ボタン %>
+  <% if user_ids.include?(user.id.to_s) %>
+    <button type="button"
+      class="btn btn-sm btn-outline-secondary"
+      disabled>
+      <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+      追加済み
+    </button>
+
+  <% else %>
+    <%= button_tag type: "submit",
+        class: "btn btn-sm btn-outline-primary",
+        aria: { label: "#{user.name}を回答者に追加" } do %>
+      <i class="bi bi-plus-circle" aria-hidden="true"></i>
+      追加
+    <% end %>
+  <% end %>
+<% end %>
