@@ -1,6 +1,6 @@
 # Simple_Research（シンプルリサーチ）
 
-<img width='20%' src='img/Simple_Research-logo.png' alt='ロゴ'>
+<img width='20%' src='app/assets/images/simple-research-logo.png' alt='ロゴ'>
 
 ## 概要
 

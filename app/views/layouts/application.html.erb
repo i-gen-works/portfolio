@@ -21,7 +21,7 @@
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <%# ファビコン（ブラウザのタブ用） %>
-    <%= favicon_link_tag("Simple_Research(favicon).ico")%>
+    <%= favicon_link_tag("simple-research-favicon.ico")%>
     <%# ファビコン（Apple端末のホーム画面用） %>
     <link rel="apple-touch-icon" href="/icon.png">
 
@@ -40,7 +40,7 @@
           <div class="container-fluid">
             <%# ロゴ %>
             <%= link_to researches_path, class: "navbar-brand" do %>
-              <%= image_tag "Simple_Research-logo.png", class: "header-logo", alt: "ロゴ"%>
+              <%= image_tag "simple-research-logo.png", class: "header-logo", alt: "ロゴ"%>
             <% end %>
           
             <button class="navbar-toggler"
