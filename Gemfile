@@ -2,8 +2,6 @@ source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
-# The modern asset pipeline for Rails [https://github.com/rails/propshaft]
-# gem "propshaft"
 # Use sqlite3 as the database for Active Record
 gem "sqlite3", ">= 2.1"
 # Use the Puma web server [https://github.com/puma/puma]
@@ -67,11 +65,22 @@ group :test do
   gem "selenium-webdriver"
 end
 
+# ユーザー認証
 gem "devise"
+
+# アセット管理・SCSSのコンパイル
 gem "sprockets-rails"
-gem "bootstrap"
 gem "dartsass-sprockets"
+
+# JavaScript側とのバージョン不一致を防ぐため固定する
+gem "bootstrap", "5.3.8"
+
+# ページネーション
 gem "kaminari"
 gem "bootstrap5-kaminari-views"
+
+# ZIPファイルの生成
 gem "rubyzip"
+
+# 国際化対応
 gem "rails-i18n", "~> 8.1.0"
