@@ -25,7 +25,8 @@
     <%# ファビコン（Apple端末のホーム画面用） %>
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%# スタイルシートの読み込み %>
+    <%= stylesheet_link_tag "bootstrap-icons", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
 
