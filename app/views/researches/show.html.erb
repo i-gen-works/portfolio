@@ -10,12 +10,12 @@
 
 <%# 依頼者のみ表示（編集・削除・完了ボタン） %>
 <% if @research.user_id == current_user.id %>
-  <%= render "show_requester_display_actions",
+  <%= render "show_requester_actions",
       research: @research %>
 
 <%# 回答者のみ表示（確認ボタン） %>
 <% else %>
-  <%= render "show_respondent_display_action",
+  <%= render "show_respondent_confirm_button",
       research: @research,
       research_recipient: @research_recipient %>
 <% end %>
@@ -24,12 +24,12 @@
 <div class="table-responsive">
   <table class="table table-bordered show-request-table">
     <tbody>
-      <%= render "show_display_table",
+      <%= render "show_research_rows",
           research: @research %>
       
       <%# 回答者のみ表示（回答状況・回答率）%>
       <% if @research_recipient.present? %>
-        <%= render "show_respondent_display_table",
+        <%= render "show_respondent_rows",
             research_recipient: @research_recipient,
             answer_rate: @answer_rate %>
       <% end %>
@@ -41,7 +41,7 @@
 
 <%# 依頼者のみ表示（一括ダウンロードボタン・回答率・回答状況一覧） %>
 <% if @research.user_id == current_user.id %>
-  <%= render "show_requester_display_answers",
+  <%= render "show_requester_answers",
       research: @research,
       research_recipients: @research_recipients,
       recipient_count: @recipient_count,
@@ -51,7 +51,7 @@
 
 <%# 回答者のみ表示（回答ボタン・回答状況） %>
 <% else %>
-  <%= render "show_respondent_display_answer",
+  <%= render "show_respondent_answer",
       research: @research,
       research_recipient: @research_recipient %>
 <% end %>
