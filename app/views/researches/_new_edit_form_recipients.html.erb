@@ -84,6 +84,12 @@
         registered_users: @registered_users,
         research: research,
         user_ids: user_ids %>
+
+    <%# グループ一覧 %>
+    <%= render "new_edit_groups",
+        groups: @groups,
+        research: research,
+        user_ids: user_ids %>
   <% end %>
 
   <%# 回答者一覧 %>

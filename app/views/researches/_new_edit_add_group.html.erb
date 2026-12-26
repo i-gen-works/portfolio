@@ -1,0 +1,35 @@
+<%# 追加作業 %>
+<%= form_with url: add_group_researches_path, method: :post do %>
+
+  <%# 編集画面の場合、リサーチIDを保持 %>
+  <% if research.persisted? %>
+    <%= hidden_field_tag :id, research.id, id: nil %>
+  <% end %>
+
+  <%# 追加対象のグループID %>
+  <%= hidden_field_tag :group_id, group.id, id: nil %>
+
+  <%# 既に追加した回答者IDを保持 %>
+  <% user_ids.each do |user_id| %>
+    <%= hidden_field_tag "user_ids[]", user_id, id: nil %>
+  <% end %>
+
+  <%# 追加ボタン %>
+  <%= button_tag type: "submit",
+        class: "btn btn-sm btn-outline-primary text-nowrap",
+        disabled: new_user_ids.empty?,
+        aria: { label: "#{group.name}のユーザーを一括追加" } do %>
+
+    <% if group_user_ids.empty? %>
+      登録なし
+
+    <% elsif new_user_ids.empty? %>
+      <i class="bi bi-check-circle" aria-hidden="true"></i>
+      追加済
+    
+    <% else %>
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+      一括追加
+    <% end %>
+  <% end %>
+<% end %>
