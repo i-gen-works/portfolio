@@ -1,0 +1,19 @@
+<h1 class="page-title">グループの新規作成</h1>
+
+<div class="container mb-5">
+
+  <%# グループ一覧へ戻るボタン %>
+  <div class="d-flex justify-content-end mb-3">
+    <%= link_to groups_path,
+        class: "btn btn-outline-secondary" do %>
+        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+        グループ一覧
+    <% end %>
+  </div>
+
+  <%# グループ作成フォーム %>
+  <%= render "form", 
+      group: @group,
+      user_contacts: @user_contacts,
+      user_contact_ids: @user_contact_ids %>
+</div>
