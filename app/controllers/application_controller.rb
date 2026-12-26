@@ -1,5 +1,4 @@
 class ApplicationController < ActionController::Base
-  helper_method :new_arrival_count
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
@@ -29,14 +28,5 @@ class ApplicationController < ActionController::Base
   # 個別の"ID"の形式確認
   def valid_id?(id)
     id.is_a?(String) && id.match?(/\A[1-9][0-9]*\z/)
-  end
-
-  def new_arrival_count
-    return 0 unless user_signed_in?
-
-    @new_arrival_count ||= current_user
-                           .research_recipients
-                           .new_arrivals
-                           .count
   end
 end

@@ -18,7 +18,6 @@ Rails.application.routes.draw do
     resources :research_recipients, only: [] do
       member do
         patch :confirm
-        patch :view
       end
 
       resource :answer, only: [ :new, :create ] do
