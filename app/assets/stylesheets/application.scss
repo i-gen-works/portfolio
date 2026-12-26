@@ -1,9 +1,9 @@
 // アプリケーション共通のスタイルシート
 // Dart SassでSCSSをコンパイルし、Sprocketsでアセットを管理する
-@import "bootstrap";
-@import "top";
-@import "researches_answers";
-@import "users";
+@use "bootstrap";
+@use "top";
+@use "researches_answers";
+@use "users";
 
 html,
 body {
