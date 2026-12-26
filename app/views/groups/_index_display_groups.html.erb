@@ -1,0 +1,79 @@
+<div class="d-flex align-items-center
+  justify-content-between flex-wrap gap-2 mb-3">
+  <h2 class="fs-6 text-secondary mb-0">
+    <i class="bi bi-people me-2" aria-hidden="true"></i>
+    登録グループ一覧
+  </h2>
+
+  <span class="small text-secondary">
+    登録グループ：<%= @groups.size %>件
+  </span>
+</div>
+
+<% if @groups.empty? %>
+  <div class="text-center text-secondary py-5">
+    <i class="bi bi-people fs-1" aria-hidden="true"></i>
+    <p class="mt-3">グループが登録されていません。</p>
+  </div>
+<% else %>
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">グループ名</th>
+          <th scope="col">人数</th>
+          <th scope="col">メンバー</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% @groups.each do |group| %>
+          <tr>
+
+            <th scope="row">
+              <i class="bi bi-people me-2" aria-hidden="true"></i>
+              <%= group.name %>
+            </th>
+
+            <td class="text-center text-nowrap">
+              <%= group.user_contacts.size %>人
+            </td>
+
+            <td>
+              <% if group.user_contacts.empty? %>
+                <span class="text-secondary small">
+                  メンバーが登録されていません
+                </span>
+
+              <% else %>
+                <% group.user_contacts.each do |user_contact| %>
+                  <div class="mb-2">
+                    <div class="text-break">
+                      <%= user_contact.contact.name %>
+                    </div>
+
+                    <small class="text-secondary text-break">
+                      <%= user_contact.contact.user_code %>
+                    </small>
+                  </div>
+                <% end %>
+              <% end %>
+            </td>
+
+            <td>
+              <div class="d-flex flex-wrap gap-2">
+                <%= link_to edit_group_path(group),
+                    class: "btn btn-outline-success btn-sm",
+                    aria: { label: "#{group.name}を編集" } do %>
+                  <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+                  編集
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

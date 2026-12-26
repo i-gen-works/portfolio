@@ -1,0 +1,60 @@
+<div class="border rounded-3 overflow-hidden mt-3">
+
+  <%# 見出し %>
+  <div class="bg-body-tertiary border-bottom p-3
+              d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0">
+        <i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>
+        グループ一覧
+      </h6>
+  
+    <%# グループ数の表示 %>
+    <span class="text-secondary small">
+      <%= groups.size %>グループ
+    </span>
+  </div>
+
+  <%# グループ一覧の表示 %>
+  <% if groups.present? %>
+    <div class="respondent-list">
+
+      <% groups.each do |group| %>
+
+        <% group_user_ids = group.user_contacts.pluck(:contact_id).map(&:to_s) %>
+
+        <% new_user_ids = group_user_ids - user_ids %>
+
+        <div class="d-flex align-items-center gap-3 p-3
+                    recipient-user-row">
+          <i class="bi bi-person fs-5 text-secondary" aria-hidden="true"></i>
+
+          <%# グループ情報 %>
+          <div class="recipient-user-info flex-grow-1">
+            <span class="fw-bold">
+              <%= group.name %>
+            </span>
+
+            <div class="text-secondary small">
+              所属：<%= group_user_ids.size %>人
+              /
+              未追加：<%= new_user_ids.size %>人
+            </div>
+          </div>
+
+          <%# 回答者追加フォーム %>
+          <%= render "new_edit_add_group",
+            research: research,
+            group: group,
+            user_ids: user_ids,
+            group_user_ids: group_user_ids,
+            new_user_ids: new_user_ids %>
+        </div>
+      <% end %>
+    </div>
+
+  <% else %>
+    <p class="text-secondary small text-center p-3 mb-0">
+      グループが登録されていません。
+    </p>
+  <% end %>
+</div>

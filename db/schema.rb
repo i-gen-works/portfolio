@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_090933) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_093014) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -56,6 +56,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_090933) do
     t.index ["research_id"], name: "index_favorites_on_research_id"
     t.index ["user_id", "research_id"], name: "index_favorites_on_user_id_and_research_id", unique: true
     t.index ["user_id"], name: "index_favorites_on_user_id"
+  end
+
+  create_table "group_members", force: :cascade do |t|
+    t.integer "group_id", null: false
+    t.integer "user_contact_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id", "user_contact_id"], name: "index_group_members_on_group_id_and_user_contact_id", unique: true
+    t.index ["user_contact_id"], name: "index_group_members_on_user_contact_id"
+  end
+
+  create_table "groups", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", limit: 20, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_groups_on_user_id_and_name", unique: true
   end
 
   create_table "research_recipients", force: :cascade do |t|
@@ -111,6 +128,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_090933) do
   add_foreign_key "answers", "research_recipients"
   add_foreign_key "favorites", "researches"
   add_foreign_key "favorites", "users"
+  add_foreign_key "group_members", "groups"
+  add_foreign_key "group_members", "user_contacts"
+  add_foreign_key "groups", "users"
   add_foreign_key "research_recipients", "researches"
   add_foreign_key "research_recipients", "users"
   add_foreign_key "researches", "users"

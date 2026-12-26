@@ -14,13 +14,16 @@ class ResearchesController < ApplicationController
                 only: [ :edit, :update, :remove_file ]
 
   before_action :set_recipient_form,
-                only: [ :search_user, :add_user, :remove_user ]
+                only: [ :search_user, :add_user, :remove_user, :add_group ]
 
   before_action :set_registered_users,
-                only: [ :new, :create, :edit, :update, :search_user, :add_user, :remove_user ]
+                only: [ :new, :create, :edit, :update, :search_user, :add_user, :remove_user, :add_group ]
+
+  before_action :set_groups,
+                only: [ :new, :create, :edit, :update, :search_user, :add_user, :remove_user, :add_group ]
 
   before_action :recipient_form_permissions,
-                only: [ :search_user, :add_user, :remove_user ]
+                only: [ :search_user, :add_user, :remove_user, :add_group ]
 
   def new
     @research = Research.new
@@ -446,6 +449,55 @@ class ResearchesController < ApplicationController
     render_recipient_form
   end
 
+  def add_group
+    unless valid_recipient_ids?
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    group_id = params[:group_id]
+
+    unless valid_id?(group_id)
+      @recipient_error = "無効なグループIDです"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    group = current_user.groups.find_by(id: group_id)
+
+    unless group
+      @recipient_error = "グループが見つかりませんでした"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    group_user_ids = group.user_contacts.pluck(:contact_id).map(&:to_s)
+
+    if group_user_ids.empty?
+      @recipient_error = "グループにユーザーが登録されていません"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    @user_ids = (@user_ids + @answered_user_ids.map(&:to_s)).uniq
+
+    new_user_ids = group_user_ids - @user_ids
+
+    if new_user_ids.empty?
+      @recipient_error = "グループのユーザーは全員追加済みです"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    @user_ids = (@user_ids + new_user_ids).uniq
+
+    render_recipient_form
+  end
+
   # 回答者の除外処理
   def remove_user
     # 正しくない"User.id"が含まれている場合は処理終了
@@ -666,5 +718,9 @@ class ResearchesController < ApplicationController
 
   def set_registered_users
     @registered_users = current_user.contacts.order(:name, id: :desc)
+  end
+
+  def set_groups
+    @groups = current_user.groups.order(:name)
   end
 end

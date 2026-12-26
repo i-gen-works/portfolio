@@ -1,0 +1,57 @@
+<div class="border rounded-3 p-4">
+
+  <%= form_with model: group do |f| %>
+
+    <%# エラーメッセージ %>
+    <% if group.errors.any? %>
+      <div class="alert alert-danger" role="alert">
+        <p class="fw-bold mb-2">
+          <i class="bi bi-exclamation-triangle me-2"
+             aria-hidden="true"></i>
+          入力内容を確認してください。
+        </p>
+
+        <ul class="mb-0">
+          <% group.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%# グループ名 %>
+    <div class="mb-4">
+      <%= f.label :name, "グループ名",
+          class: "form-label fw-bold"%>
+      <span class="text-danger small ms-2">必須</span>
+
+      <%= f.text_field :name,
+          class: "form-control",
+          placeholder: "グループ名を入力",
+          maxlength: 20,
+          required: true %>
+      
+      <div class="form-text">
+        20文字以内で入力してください。
+      </div>
+    </div>
+
+    <%# 所属ユーザーIDの初期値 %>
+    <%= hidden_field_tag "user_contact_ids[]", "", id: nil %>
+
+    <%# 所属ユーザー選択欄 %>
+    <%= render "form_user_contacts",
+        user_contacts: user_contacts,
+        user_contact_ids: user_contact_ids %>
+
+    <%# 保存ボタン %>
+    <div class="d-flex justify-content-center mt-4">
+      <%= button_tag type: "submit",
+          class: "btn btn-success px-4" do %>
+        <i class="bi <%= group.persisted? ? "bi-pencil-square" : "bi-plus-lg" %> me-2"
+            aria-hidden="true"></i>
+        <%= group.persisted? ? "グループを更新する" : "グループを作成する" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

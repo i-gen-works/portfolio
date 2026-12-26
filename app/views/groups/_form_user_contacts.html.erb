@@ -1,0 +1,64 @@
+<div class="mb-4">
+  <h2 class="fs-6 fw-bold">所属ユーザー</h2>
+
+  <p class="small text-secondary">
+    グループに所属させるユーザーを選択してください。
+  </p>
+
+  <div class="border rounded-3 overflow-hidden">
+
+    <%# 見出し %>
+    <div class="bg-body-tertiary border-bottom p-3
+                d-flex align-items-center justify-content-between">
+      <h6 class="fw-bold mb-0">
+        <i class="bi bi-people me-2" aria-hidden="true"></i>
+        登録ユーザー一覧
+      </h6>
+
+      <span class="small text-secondary">
+        <%= user_contacts.size %>人
+      </span>
+    </div>
+
+    <%# 登録ユーザー一覧 %>
+    <% if user_contacts.present? %>
+      <div class="respondent-list">
+
+        <% user_contacts.each do |user_contact| %>
+          <div class="d-flex align-items-center gap-3 p-3
+                      recipient-user-row">
+
+            <%# チェックボックス %>
+            <%= check_box_tag "user_contact_ids[]",
+                user_contact.id,
+                user_contact_ids.include?(user_contact.id.to_s),
+                id: "user_contact_#{user_contact.id}",
+                class: "form-check-input flex-shrink-0" %>
+
+            <%# ユーザー情報 %>
+            <%= label_tag "user_contact_#{user_contact.id}",
+                class: "d-flex align-items-center gap-3 flex-grow-1" do %>
+              <i class="bi bi-person fs-5 text-secondary"
+                aria-hidden="true"></i>
+              <div class="recipient-user-info">
+                <span class="fw-bold text-break">
+                  <%= user_contact.contact.name %>
+                </span>
+                <div class="small text-secondary text-break">
+                  <%= user_contact.contact.user_code %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="small text-secondary text-center p-3 mb-0">
+        登録ユーザーがいません。
+      </p>
+    <% end %>
+  </div>
+  <div class="form-text">
+    メンバーを選択せずに作成することもできます。
+  </div>
+</div>

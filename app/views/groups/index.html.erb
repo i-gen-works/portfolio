@@ -1,0 +1,22 @@
+<h1 class="page-title">グループ一覧</h1>
+
+<div class="container mb-5">
+
+  <div class="d-flex justify-content-end align-items-center flex-wrap gap-2 mb-3">
+
+    <%= link_to user_contacts_path,
+        class: "btn btn-outline-secondary" do %>
+      <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+      登録ユーザー一覧
+    <% end %>
+
+    <%= link_to new_group_path,
+        class: "btn btn-success" do %>
+      <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
+      新規作成
+    <% end %>
+  </div>
+
+  <%= render "index_display_groups" %>
+
+</div>
