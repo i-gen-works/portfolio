@@ -9,6 +9,11 @@ class Research < ApplicationRecord
   has_many :favorited_users, through: :favorites, source: :user
   belongs_to :user
 
+  # ユーザーID関係
+  validate :user_id_unchangeable,
+           on: :update,
+           if: :will_save_change_to_user_id?
+
   # リサーチ名関係
   validates :title, presence: true, length: { maximum: 50 }
 
@@ -48,6 +53,11 @@ class Research < ApplicationRecord
   end
 
   private
+
+  # ユーザーIDの変更を禁止する
+  def user_id_unchangeable
+    errors.add(:user_id, "は変更できません")
+  end
 
   # 下書き以外の新規作成・期限変更・回答受付開始時に期限を検証する
   def deadline_validation_required?

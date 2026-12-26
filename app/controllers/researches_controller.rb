@@ -32,8 +32,7 @@ class ResearchesController < ApplicationController
   end
 
   def create
-    @user_ids = params.permit(user_ids: [])[:user_ids] || []
-    @user_ids = @user_ids.map(&:to_s).reject(&:blank?).uniq
+    set_recipient_ids
 
     @research = current_user.researches.new(research_params)
 
@@ -46,14 +45,9 @@ class ResearchesController < ApplicationController
     end
 
     # 回答者IDの妥当性確認
-    unless @user_ids.all? { |id| id.match?(/\A[1-9][0-9]*\z/) } &&
-           User.where(id: @user_ids).count == @user_ids.size
-
-      @research.errors.add(:base, "無効な回答者が含まれています")
-
-      @user_ids = User.where(
-        id: @user_ids.select { |id| id.match?(/\A[1-9][0-9]*\z/) }
-      ).pluck(:id).map(&:to_s)
+    unless valid_recipient_ids?
+      @research.errors.add(:base, @recipient_error)
+      @recipient_error = nil
 
       render_new_with_errors
       return
@@ -238,8 +232,7 @@ class ResearchesController < ApplicationController
   end
 
   def update
-    @user_ids = params.permit(user_ids: [])[:user_ids] || []
-    @user_ids = @user_ids.map(&:to_s).reject(&:blank?).uniq
+    set_recipient_ids
 
     @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
 
@@ -254,14 +247,9 @@ class ResearchesController < ApplicationController
     @research.assign_attributes(attributes)
 
     # 回答者IDの妥当性確認
-    unless @user_ids.all? { |id| id.match?(/\A[1-9][0-9]*\z/) } &&
-           User.where(id: @user_ids).count == @user_ids.size
-
-      @research.errors.add(:base, "無効な回答者が含まれています")
-
-      @user_ids = User.where(
-        id: @user_ids.select { |id| id.match?(/\A[1-9][0-9]*\z/) }
-      ).pluck(:id).map(&:to_s)
+    unless valid_recipient_ids?
+      @research.errors.add(:base, @recipient_error)
+      @recipient_error = nil
 
       render_edit_with_errors
       return
@@ -407,6 +395,15 @@ class ResearchesController < ApplicationController
 
     if user_code.is_a?(String) && user_code.present?
       @user = User.find_by(user_code: user_code)
+
+      # 依頼者自身の回答者設定を禁止
+      if @user == current_user
+        @user = nil
+        @recipient_error = "依頼者自身を回答者に設定することはできません"
+
+        render_recipient_form(status: :unprocessable_entity)
+        return
+      end
     end
 
     render_recipient_form
@@ -436,6 +433,15 @@ class ResearchesController < ApplicationController
     # 回答者がヒットしない場合の処理
     unless @user
       @recipient_error = "ユーザーが見つかりませんでした"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    # 依頼者自身の回答者設定を禁止
+    if @user == current_user
+      @user = nil
+      @recipient_error = "依頼者自身を回答者に設定することはできません"
 
       render_recipient_form(status: :unprocessable_entity)
       return
@@ -477,6 +483,16 @@ class ResearchesController < ApplicationController
 
     if group_user_ids.empty?
       @recipient_error = "グループにユーザーが登録されていません"
+
+      render_recipient_form(status: :unprocessable_entity)
+      return
+    end
+
+    # 依頼者自身を除外
+    group_user_ids.delete(current_user.id.to_s)
+
+    if group_user_ids.empty?
+      @recipient_error = "グループに追加可能なユーザーがいません"
 
       render_recipient_form(status: :unprocessable_entity)
       return
@@ -608,13 +624,40 @@ class ResearchesController < ApplicationController
     render :edit, status: :unprocessable_entity
   end
 
-  # "ID"が正しいものかの判定
+  # 回答者IDの取得と不正なパラメータの確認
+  def set_recipient_ids
+    raw_user_ids = params[:user_ids]
+
+    # 不正なパラメータの確認
+    @invalid_recipient_params = params.key?(:user_ids) &&
+      (!raw_user_ids.is_a?(Array) ||
+        !raw_user_ids.all? { |id| id.is_a?(String) })
+
+    @user_ids = params.permit(user_ids: [])[:user_ids] || []
+    @user_ids = @user_ids.map(&:to_s).reject(&:blank?).uniq
+  end
+
+  # 回答者IDの妥当性確認
   def valid_recipient_ids?
     valid_ids = User.where(
       id: @user_ids.select { |id| valid_id?(id) }
-      )
-      .pluck(:id).map(&:to_s)
+    ).pluck(:id).map(&:to_s)
 
+    # 依頼者自身が回答者に含まれているか確認
+    includes_requester = valid_ids.include?(current_user.id.to_s)
+
+    # 依頼者自身を除外
+    valid_ids.delete(current_user.id.to_s)
+
+    # 依頼者自身の回答者設定を禁止
+    if includes_requester
+      @user_ids = valid_ids
+      @recipient_error = "依頼者自身を回答者に設定することはできません"
+
+      return false
+    end
+
+    # 回答者IDの妥当性確認
     if @invalid_recipient_params || (@user_ids - valid_ids).present?
       @user_ids = valid_ids
 
@@ -689,15 +732,7 @@ class ResearchesController < ApplicationController
     # 回答済みユーザーの配列作成
     @answered_user_ids = @research.research_recipients.answered.pluck(:user_id)
 
-    raw_user_ids = params[:user_ids]
-
-    # 不正なパラメータの確認
-    @invalid_recipient_params = params.key?(:user_ids) &&
-      (!raw_user_ids.is_a?(Array) ||
-        !raw_user_ids.all? { |id| id.is_a?(String) })
-
-    @user_ids = params.permit(user_ids: [])[:user_ids] || []
-    @user_ids = @user_ids.map(&:to_s).reject(&:blank?).uniq
+    set_recipient_ids
 
     @user = nil
   end
@@ -716,8 +751,11 @@ class ResearchesController < ApplicationController
     end
   end
 
+  # 登録済みユーザーの取得
   def set_registered_users
-    @registered_users = current_user.contacts.order(:name, id: :desc)
+    @registered_users = current_user.contacts
+                                    .where.not(id: current_user.id)
+                                    .order(:name, id: :desc)
   end
 
   def set_groups

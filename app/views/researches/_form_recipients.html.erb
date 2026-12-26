@@ -40,7 +40,7 @@
     <% end %>
 
     <%# 検索結果の表示 %>
-    <% if user.present? || params[:user_code].present? %>
+    <% if recipient_error.blank? && (user.present? || params[:user_code].present?) %>
       <div class="border rounded-3 overflow-hidden mt-3">
         
         <%# 見出し %>

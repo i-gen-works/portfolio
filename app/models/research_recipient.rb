@@ -4,7 +4,9 @@ class ResearchRecipient < ApplicationRecord
   belongs_to :research
   has_one :answer, dependent: :destroy
 
+  # ユーザーID関係
   validates :user_id, uniqueness: { scope: :research_id }
+  validate :user_must_not_be_requester
 
   # 回答ステータス関係
   enum :rr_status, { unanswered: 0, answered: 1 }, validate: true
@@ -51,6 +53,15 @@ class ResearchRecipient < ApplicationRecord
   end
 
   private
+
+  # ユーザーIDが依頼者自身でないことを確認
+  def user_must_not_be_requester
+    return if research.nil? || user_id.nil?
+
+    if user_id == research.user_id
+      errors.add(:user_id, "に依頼者自身を設定することはできません")
+    end
+  end
 
   # 回答済から未回答への変更を禁止
   def valid_rr_status_transition
