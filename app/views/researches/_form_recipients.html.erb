@@ -64,7 +64,7 @@
             </ul>
           </div>
 
-        <%= render "add_recipient_form",
+        <%= render "researches/add_recipient_form",
             research: research,
             user: user,
             user_ids: user_ids %>
@@ -80,13 +80,13 @@
     <% end %>
 
     <%# 登録ユーザー一覧 %>
-    <%= render "form_registered_users",
+    <%= render "researches/form_registered_users",
         registered_users: @registered_users,
         research: research,
         user_ids: user_ids %>
 
     <%# グループ一覧 %>
-    <%= render "form_groups",
+    <%= render "researches/form_groups",
         groups: @groups,
         research: research,
         user_ids: user_ids %>

@@ -3,16 +3,21 @@ Rails.application.routes.draw do
     resource :favorite, only: [ :create, :destroy ], controller: :favorites
 
     collection do
-      get :search_user
-      post :add_user
-      post :remove_user
-      post :add_group
+      controller "researches/recipients" do
+        get :search_user
+        post :add_user
+        post :remove_user
+        post :add_group
+      end
     end
 
     member do
       patch :complete
-      delete :remove_file
-      get :download_files
+
+      controller "researches/attachments" do
+        delete :remove_file
+        get :download_files
+      end
     end
 
     resources :research_recipients, only: [] do

@@ -1,7 +1,7 @@
 <div class="new-edit-form">
 
   <%# エラーメッセージの表示 %>
-  <%= render "form_errors", research: research %>
+  <%= render "researches/form_errors", research: research %>
 
   <div class="row g-4">
 
@@ -14,7 +14,7 @@
         </h2>
 
         <%# リサーチ作成・編集フォーム %>
-        <%= render "form_research",
+        <%= render "researches/form_research",
             research: research,
             reselect_files: @reselect_files %>
       </section>
@@ -29,7 +29,7 @@
         </h2>
 
         <%# 回答者設定フォーム %>
-        <%= render "form_recipients",
+        <%= render "researches/form_recipients",
             recipient_error: @recipient_error,
             recipient_form_disabled: @recipient_form_disabled,
             research: research,
