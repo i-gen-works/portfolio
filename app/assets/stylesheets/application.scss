@@ -7,9 +7,6 @@
 
 html,
 body {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
   font-family: "BIZ UDGothic", sans-serif;
 }
 
@@ -23,7 +20,6 @@ body {
   height: 30px;
   object-fit: cover;
   object-position: center;
-  display: block;
 }
 .navbar .nav-link {
   border-bottom: 3px solid transparent;
@@ -32,27 +28,6 @@ body {
   color: black;
   font-weight: bold;
   border-bottom-color: black;
-}
-
-// メイン
-main {
-  flex: 1;
-}
-.page-title {
-  margin: 50px 30px;
-  color: gray;
-  font-size: 20px;
-}
-
-// フッター
-footer {
-  width: 100%;
-  text-align: center;
-  margin: 0;
-  padding: 10px 0;
-}
-footer p {
-  margin: 0;
 }
 
 // ボタンの配色調整

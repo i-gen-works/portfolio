@@ -34,7 +34,7 @@
 
   </head>
 
-  <body>
+  <body class="d-flex flex-column min-vh-100">
     <%# ログイン時のみヘッダーを表示 %>
     <% if user_signed_in? %>
       <header>
@@ -42,7 +42,7 @@
           <div class="container-fluid">
             <%# ロゴ %>
             <%= link_to researches_path, class: "navbar-brand" do %>
-              <%= image_tag "simple-research-logo.png", class: "header-logo", alt: "ロゴ"%>
+              <%= image_tag "simple-research-logo.png", class: "header-logo d-block", alt: "ロゴ"%>
             <% end %>
           
             <button class="navbar-toggler"
@@ -56,7 +56,7 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-              <ul class="navbar-nav gap-3 ms-auto">
+              <ul class="navbar-nav gap-2 gap-lg-3 ms-auto">
                 <li class="nav-item">
                   <%= link_to researches_path,
                       class: class_names(
@@ -109,7 +109,7 @@
 
     <%# noticeの表示 %>
     <% if notice.present? %>
-      <div class="alert alert-success mx-4 mt-3" role="alert">
+      <div class="alert alert-success mx-3 mx-md-4 mt-3" role="alert">
         <i class="bi bi-check-lg me-2" aria-hidden="true"></i>
         <%= notice %>
       </div>
@@ -117,18 +117,18 @@
 
     <%# alertの表示 %>
     <% if alert.present? %>
-      <div class="alert alert-danger mx-4 mt-3" role="alert">
+      <div class="alert alert-danger mx-3 mx-md-4 mt-3" role="alert">
         <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
         <%= alert %>
       </div>
     <% end %>
     
-    <main>
+    <main class="flex-grow-1">
       <%= yield %>
     </main>
     
-    <footer class="border-top bg-body-tertiary">
-      <p class="text-body-secondary">
+    <footer class="border-top bg-body-tertiary w-100 text-center py-2">
+      <p class="text-body-secondary mb-0">
         <small>&copy; 2027 Simple_Research</small>
       </p>
     </footer>
