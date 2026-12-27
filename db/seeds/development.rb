@@ -263,8 +263,6 @@ module DevelopmentSeeds
       # 回答登録後のステータス変更
       if state == :completed
         research.update!(r_status: :completed)
-      elsif state == :overdue && index.even?
-        research.update!(r_status: :closed)
       end
 
       research

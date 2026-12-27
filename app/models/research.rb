@@ -40,16 +40,15 @@ class Research < ApplicationRecord
            if: :will_save_change_to_sent_at?
 
   # リサーチステータスの定義・遷移制約
-  enum :r_status, { accepting: 0, closed: 1, completed: 2, draft: 3 },
+  enum :r_status, { accepting: 0, completed: 2, draft: 3 },
                   validate: true
   validate :valid_r_status_transition,
            on: :update,
            if: :will_save_change_to_r_status?
-  validate :closed_chronology, if: :closed?
 
   # 回答可否の判定
   def answerable?
-    accepting? || closed?
+    accepting?
   end
 
   # 回答期限超過の判定
@@ -59,9 +58,7 @@ class Research < ApplicationRecord
 
   # リサーチステータスの日本語表示対応
   def r_status_japanese
-    return "回答期限超過" if overdue?
     { "accepting" => "回答受付中",
-      "closed" => "回答受付中（期限超過）",
       "completed" => "リサーチ完了",
       "draft" => "下書き"
     }[r_status]
@@ -87,8 +84,7 @@ class Research < ApplicationRecord
   def valid_r_status_transition
     allowed_transitions = {
       "draft" => [ "accepting" ],
-      "accepting" => [ "closed", "completed" ],
-      "closed" => [ "completed" ],
+      "accepting" => [ "completed" ],
       "completed" => []
     }
     # 許可されていないステータスへの変更を禁止
@@ -101,15 +97,6 @@ class Research < ApplicationRecord
   def sent_at_unchangeable
     if sent_at_in_database.present?
       errors.add(:sent_at, "は変更できません")
-    end
-  end
-
-  # 回答期限内のclosedへの設定を禁止
-  def closed_chronology
-    return if deadline.blank?
-
-    if deadline > Time.current
-      errors.add(:r_status, "は回答期限内に期限超過へ変更できません")
     end
   end
 end
