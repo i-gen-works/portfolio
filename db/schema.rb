@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_033142) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_062149) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -85,6 +85,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_033142) do
     t.index ["research_id"], name: "index_research_recipients_on_research_id"
     t.index ["user_id", "research_id"], name: "index_research_recipients_on_user_id_and_research_id", unique: true
     t.index ["user_id"], name: "index_research_recipients_on_user_id"
+    t.check_constraint "rr_status IN (0, 1)", name: "research_recipients_valid_rr_status"
   end
 
   create_table "researches", force: :cascade do |t|
@@ -97,6 +98,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_033142) do
     t.datetime "updated_at", null: false
     t.datetime "sent_at"
     t.index ["user_id"], name: "index_researches_on_user_id"
+    t.check_constraint "r_status IN (0, 1, 2, 3)", name: "researches_valid_r_status"
   end
 
   create_table "user_contacts", force: :cascade do |t|
