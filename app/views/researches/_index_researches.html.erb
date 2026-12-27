@@ -1,4 +1,4 @@
-<% if @researches.empty? %>
+<% if researches.empty? %>
   <div class="text-center text-secondary py-5">
     <i class="bi bi-folder2-open fs-1" aria-hidden="true"></i>
     <p class="mt-3">リサーチはありません。</p>
@@ -6,9 +6,9 @@
   
 <% else %>
   <div class="row g-3 mt-2">
-    <% @researches.each do |research| %>
+    <% researches.each do |research| %>
 
-      <% research_recipient = @research_recipients[research.id] %>
+      <% research_recipient = research_recipients[research.id] %>
 
       <div class="col-12 col-md-6 col-lg-4">
         <div class="<%= class_names(
@@ -21,7 +21,7 @@
           <h2 class="card-header fs-6 mb-0 d-flex align-items-center flex-shrink-0 lh-base">
             <%= research.title %>
 
-            <% if @new_arrival_research_ids.include?(research.id) %>
+            <% if new_arrival_research_ids.include?(research.id) %>
               <i class="bi bi-circle-fill text-warning ms-2 small"
                  title="新着"
                  role="img"
@@ -84,12 +84,12 @@
             
             <%= render "favorites/favorite_button",
                 research: research,
-                favorited: @favorite_research_ids.include?(research.id),
+                favorited: favorite_research_ids.include?(research.id),
                 source: "index",
                 index_params: {
-                  role: @role,
-                  filter: @filter,
-                  sort: @sort,
+                  role: role,
+                  filter: filter,
+                  sort: sort,
                   search: params[:search],
                   page: params[:page] 
                 } %>

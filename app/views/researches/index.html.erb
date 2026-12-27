@@ -2,10 +2,20 @@
 
 <div class="container">
   <%# 表示条件と検索機能 %>
-  <%= render "index_controls" %>
+  <%= render "index_controls",
+      role: @role,
+      filter: @filter,
+      sort: @sort %>
 
   <%# リサーチ一覧の表示 %>
-  <%= render "index_researches" %>
+  <%= render "index_researches",
+      researches: @researches,
+      research_recipients: @research_recipients,
+      favorite_research_ids: @favorite_research_ids,
+      new_arrival_research_ids: @new_arrival_research_ids,
+      role: @role,
+      filter: @filter,
+      sort: @sort %>
 
   <div class="d-flex justify-content-center mt-5 mb-5">
     <%= paginate @researches, theme: "bootstrap-5" %>

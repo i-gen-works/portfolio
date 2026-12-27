@@ -2,9 +2,9 @@
 <div class="row justify-content-end">
   <%= form_with method: :get, local: true, class: "col-12 col-md-6 col-lg-4" do |f| %>
 
-    <%= hidden_field_tag :role, @role, id: nil %> 
-    <%= hidden_field_tag :filter, @filter, id: nil %>
-    <%= hidden_field_tag :sort, @sort, id: nil %>
+    <%= hidden_field_tag :role, role, id: nil %> 
+    <%= hidden_field_tag :filter, filter, id: nil %>
+    <%= hidden_field_tag :sort, sort, id: nil %>
 
     <div class="input-group mb-4">
       <%= f.text_field :search,
@@ -25,10 +25,10 @@
         researches_path(role: "requester"),
         class: class_names(
           "nav-link",
-          active: @role == "requester"
+          active: role == "requester"
         ),
         aria: {
-          current: @role == "requester" ? "page" : nil
+          current: role == "requester" ? "page" : nil
         } %>
   </li>
 
@@ -36,10 +36,10 @@
     <%= link_to "回答依頼一覧", researches_path(role: "respondent"),
         class: class_names(
           "nav-link",
-          active: @role == "respondent"
+          active: role == "respondent"
         ),
         aria: {
-          current: @role == "respondent" ? "page" : nil
+          current: role == "respondent" ? "page" : nil
         } %>
   </li>
 
@@ -48,10 +48,10 @@
         researches_path(role: "draft"),
         class: class_names(
           "nav-link",
-          active: @role == "draft"
+          active: role == "draft"
         ),
         aria: {
-          current: @role == "draft" ? "page" : nil
+          current: role == "draft" ? "page" : nil
         } %>
   </li>
 
@@ -60,30 +60,30 @@
         researches_path(role: "favorite"),
         class: class_names(
           "nav-link",
-          active: @role == "favorite"
+          active: role == "favorite"
         ),
         aria: {
-          current: @role == "favorite" ? "page" : nil
+          current: role == "favorite" ? "page" : nil
         } %>
   </li>
 </ul>
 
 <%# ラジオボタン・ソートボタンの表示 ※下書き一覧には表示しない。%>
-<% unless @role == "draft" %>
+<% unless role == "draft" %>
 
   <%# ラジオボタンの表示 %>
   <div class="mt-4">
     <%= form_with method: :get, local: true, class: "d-flex flex-column flex-lg-row flex-wrap gap-2 gap-lg-3" do %>
       
-      <%= hidden_field_tag :role, @role, id: nil %>
-      <%= hidden_field_tag :sort, @sort, id: nil %>
+      <%= hidden_field_tag :role, role, id: nil %>
+      <%= hidden_field_tag :sort, sort, id: nil %>
       <%= hidden_field_tag :search, params[:search], id: nil %>
       <%= hidden_field_tag :page, 1, id: nil %>
 
       <div class="form-check mb-0">
         <%= radio_button_tag :filter,
             "all",
-            @filter == "all",
+            filter == "all",
             class: "form-check-input",
             id: "filter_all",
             onchange: "this.form.requestSubmit()" %>
@@ -96,7 +96,7 @@
       <div class="form-check mb-0">
         <%= radio_button_tag :filter,
             "unfinished",
-            @filter == "unfinished",
+            filter == "unfinished",
             class: "form-check-input",
             id: "filter_unfinished",
             onchange: "this.form.requestSubmit()" %>
@@ -109,7 +109,7 @@
       <div class="form-check mb-0">
         <%= radio_button_tag :filter,
             "completed",
-            @filter == "completed",
+            filter == "completed",
             class: "form-check-input",
             id: "filter_completed",
             onchange: "this.form.requestSubmit()" %>
@@ -125,49 +125,49 @@
   <div class="my-4 d-flex flex-wrap gap-2">
     <%= link_to "依頼日が遅い順",
         researches_path(
-          role: @role,
-          filter: @filter,
+          role: role,
+          filter: filter,
           search: params[:search],
           sort: "created_desc"
         ),
         class: class_names(
           "btn btn-sm btn-outline-primary rounded-pill",
-          active: @sort == "created_desc"
+          active: sort == "created_desc"
         ) %>
 
     <%= link_to "依頼日が早い順",
         researches_path(
-          role: @role,
-          filter: @filter,
+          role: role,
+          filter: filter,
           search: params[:search],
           sort: "created_asc"
         ),
         class: class_names(
           "btn btn-sm btn-outline-primary rounded-pill",
-          active: @sort == "created_asc"
+          active: sort == "created_asc"
         ) %>
 
     <%= link_to "回答期限が早い順",
         researches_path(
-          role: @role,
-          filter: @filter,
+          role: role,
+          filter: filter,
           search: params[:search],
           sort: "deadline_asc"
         ),
         class: class_names(
           "btn btn-sm btn-outline-primary rounded-pill",
-          active: @sort == "deadline_asc"
+          active: sort == "deadline_asc"
         ) %>
     
     <%= link_to "回答期限が遅い順",
         researches_path(
-          role: @role,
-          filter: @filter,
+          role: role,
+          filter: filter,
           search: params[:search],
           sort: "deadline_desc"
         ),
         class: class_names("btn btn-sm btn-outline-primary rounded-pill",
-          active: @sort == "deadline_desc"
+          active: sort == "deadline_desc"
         ) %>
   </div>
 <% end %>
