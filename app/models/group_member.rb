@@ -1,14 +1,17 @@
 class GroupMember < ApplicationRecord
-  # アソシエーション関係
+  # アソシエーション
   belongs_to :group
   belongs_to :user_contact
 
-  # バリデーション
+  # グループ内での登録者の重複防止
   validates :user_contact_id, uniqueness: { scope: :group_id }
+
+  # グループ所有者の登録ユーザーのみ追加を許可
   validate :same_owner
 
   private
 
+  # グループと登録ユーザー情報の所有者が一致することを検証
   def same_owner
     return if group.blank? || user_contact.blank?
 
