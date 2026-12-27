@@ -64,7 +64,13 @@
                 </td>
 
                 <td class="text-nowrap">
-                  <% if @user_contacts.any? { |user_contact| user_contact.contact_id == @user.id } %>
+                  <% if @user.id == current_user.id %>
+                    <span class="text-secondary small">
+                      <i class="bi bi-person me-1" aria-hidden="true"></i>
+                      自分自身
+                    </span>
+
+                  <% elsif @user_contacts.any? { |user_contact| user_contact.contact_id == @user.id } %>
                     <span class="text-success small">
                       <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
                       登録済

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_093014) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_033142) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -106,6 +106,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_093014) do
     t.datetime "updated_at", null: false
     t.index ["contact_id"], name: "index_user_contacts_on_contact_id"
     t.index ["user_id", "contact_id"], name: "index_user_contacts_on_user_id_and_contact_id", unique: true
+    t.check_constraint "user_id <> contact_id", name: "user_contacts_prevent_self_contact"
   end
 
   create_table "users", force: :cascade do |t|

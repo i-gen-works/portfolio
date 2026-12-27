@@ -7,4 +7,16 @@ class UserContact < ApplicationRecord
 
   # バリデーション
   validates :contact_id, uniqueness: { scope: :user_id }
+  validate :user_must_not_be_registrant
+
+  private
+
+  # 登録者自身の登録を禁止
+  def user_must_not_be_registrant
+    return if contact_id.nil? || user_id.nil?
+
+    if contact_id == user_id
+      errors.add(:contact_id, "に自分自身を設定することはできません")
+    end
+  end
 end
