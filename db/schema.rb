@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_062149) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_062332) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -55,7 +55,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_062149) do
     t.datetime "updated_at", null: false
     t.index ["research_id"], name: "index_favorites_on_research_id"
     t.index ["user_id", "research_id"], name: "index_favorites_on_user_id_and_research_id", unique: true
-    t.index ["user_id"], name: "index_favorites_on_user_id"
   end
 
   create_table "group_members", force: :cascade do |t|
@@ -84,7 +83,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_062149) do
     t.datetime "confirmed_at"
     t.index ["research_id"], name: "index_research_recipients_on_research_id"
     t.index ["user_id", "research_id"], name: "index_research_recipients_on_user_id_and_research_id", unique: true
-    t.index ["user_id"], name: "index_research_recipients_on_user_id"
     t.check_constraint "rr_status IN (0, 1)", name: "research_recipients_valid_rr_status"
   end
 
