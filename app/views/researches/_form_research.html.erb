@@ -116,7 +116,7 @@
     <%# 新規作成・編集完了の場合 %>
     <%= f.button type: "submit", name: "send",
         class: "btn btn-success fw-bold" do %>
-      <i class="bi bi-send me-2" aria-hidden="true"></i>
+      <i class="bi <%= research.persisted? && !research.draft? ? "bi-floppy" : "bi-send" %> me-2" aria-hidden="true"></i>
       <%= research.persisted? && !research.draft? ? "編集する" : "送信する" %>
     <% end %>
 
@@ -125,7 +125,7 @@
       <%= f.button type: "submit", name: "draft",
           class: "btn btn-outline-secondary fw-bold",
           disabled: research.persisted? do %>
-        <i class="bi bi-send-dash me-2" aria-hidden="true"></i>
+        <i class="bi bi-floppy me-2" aria-hidden="true"></i>
         下書き保存
       <% end %>
     <% end %>

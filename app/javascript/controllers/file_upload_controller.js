@@ -23,12 +23,14 @@ export default class extends Controller {
 
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
-      deleteButton.classList.add("btn");
+      deleteButton.classList.add("btn", "btn-sm", "btn-outline-danger");
+      deleteButton.setAttribute("aria-label", "添付ファイルを削除");
       deleteButton.dataset.action = "click->file-upload#remove";
       deleteButton.dataset.index = index;
 
       const icon = document.createElement("i");
-      icon.classList.add("bi", "bi-x-lg");
+      icon.classList.add("bi", "bi-trash");
+      icon.setAttribute("aria-hidden", "true");
       deleteButton.appendChild(icon);
 
       const fileItem = document.createElement("p");

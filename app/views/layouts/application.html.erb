@@ -63,7 +63,7 @@
                         "nav-link",
                         active: current_page?(researches_path)
                       ) do %>
-                    <i class="bi bi-house-door-fill me-2"></i>
+                    <i class="bi bi-house-door-fill me-2" aria-hidden="true"></i>
                     <span class="small">リサーチ一覧</span>
                   <% end %>
                 </li>
@@ -74,7 +74,7 @@
                         "nav-link",
                         active: current_page?(new_research_path)
                       ) do %>
-                    <i class="bi bi-file-plus-fill me-2"></i>
+                    <i class="bi bi-file-plus-fill me-2" aria-hidden="true"></i>
                     <span class="small">新規作成</span>
                   <% end %>
                 </li>
@@ -85,7 +85,7 @@
                         "nav-link",
                         active: controller_name.in?(["user_contacts", "groups"])
                       ) do %>
-                    <i class="bi bi-people-fill me-2"></i>
+                    <i class="bi bi-people-fill me-2" aria-hidden="true"></i>
                     <span class="small">登録ユーザー</span>
                   <% end %>
                 </li>
@@ -96,7 +96,7 @@
                         "nav-link",
                         active: current_page?(user_path(current_user))
                       ) do %>
-                    <i class="bi bi-person-circle me-2"></i>
+                    <i class="bi bi-person-circle me-2" aria-hidden="true"></i>
                     <span class="small">マイページ</span>
                   <% end %>
                 </li>
@@ -110,7 +110,7 @@
     <%# noticeの表示 %>
     <% if notice.present? %>
       <div class="alert alert-success mx-4 mt-3" role="alert">
-        <i class="bi bi-check-lg me-2"></i>
+        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>
         <%= notice %>
       </div>
     <% end %>
@@ -118,7 +118,7 @@
     <%# alertの表示 %>
     <% if alert.present? %>
       <div class="alert alert-danger mx-4 mt-3" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
         <%= alert %>
       </div>
     <% end %>

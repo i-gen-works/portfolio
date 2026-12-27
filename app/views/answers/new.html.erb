@@ -45,7 +45,7 @@
           dragleave->file-upload#dragLeave
           drop->file-upload#drop"
       >
-        <i class="bi bi-file-earmark-arrow-up fs-1"></i>
+        <i class="bi bi-file-earmark-arrow-up fs-1" aria-hidden="true"></i>
         <p>ファイルをドラッグ＆ドロップ</p>
         <p class="text-muted small">または</p>
         <div class="new-file-field mt-4 mb-4">
@@ -55,7 +55,7 @@
               id: "answer-files",
               data: { action: "change->file-upload#select" } %>
           <label for="answer-files" class="btn btn-outline-secondary">
-            <i class="bi bi-file-earmark-text"></i>
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
             ファイルを選択
           </label> 
         </div>

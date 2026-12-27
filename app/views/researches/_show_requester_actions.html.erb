@@ -8,7 +8,7 @@
           (research.deadline <= Time.current || research.completed?)
       ) do %>
 
-    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+    <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>
     編集
   <% end %>
 
@@ -19,7 +19,7 @@
       },
       class: "btn btn-outline-danger me-2" do %>
 
-    <i class="bi bi-trash" aria-hidden="true"></i>
+    <i class="bi bi-trash me-2" aria-hidden="true"></i>
     削除
   <% end %>
 
@@ -32,7 +32,7 @@
       class: "btn btn-outline-warning",
       disabled: research.completed? || research.draft? do %>
 
-    <i class="bi bi-door-closed" aria-hidden="true"></i>
+    <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
     リサーチ完了
   <% end %>  
 </div>
