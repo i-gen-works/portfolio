@@ -5,26 +5,24 @@
   </div>
   
 <% else %>
-  <div class="row g-4 index-row">
+  <div class="row g-3 mt-2">
     <% @researches.each do |research| %>
 
       <% research_recipient = @research_recipients[research.id] %>
 
-      <div class="c-h col-12 col-md-6 col-lg-4">
+      <div class="col-12 col-md-6 col-lg-4">
         <div class="<%= class_names(
-          "card border-2 shadow index-card", 
+          "card border-2 shadow h-100 index-card",
           "border-primary": research.answerable? && !research.overdue?,
           "border-warning": research.overdue?,
           "border-secondary": research.completed? || research.draft?
         ) %>">
 
-          <h2 class="card-header fs-6 mb-0 notification-card-header">
-            <span class="notification-card-title">
-              <%= research.title %>
-            </span>
+          <h2 class="card-header fs-6 mb-0 d-flex align-items-center flex-shrink-0 lh-base">
+            <%= research.title %>
 
-            <% if @new_arrival_research_ids.include?(research.id)%>
-              <i class="bi bi-bell-fill text-warning ms-2"
+            <% if @new_arrival_research_ids.include?(research.id) %>
+              <i class="bi bi-circle-fill text-warning ms-2 small"
                  title="新着"
                  role="img"
                  aria-label="新着の回答依頼">
@@ -32,27 +30,27 @@
             <% end %>
           </h2>
             
-          <div class="card-body mt-3 d-flex flex-column index-card-body">
+          <div class="card-body mt-3 d-flex flex-column lh-base index-card-body">
             <ul>
-              <li>
+              <li class="mb-3">
                 依頼者：
                 <%= research.user_id == current_user.id ? "マイリサーチ" : research.user.name %>
               </li>
 
-              <li>依頼日：<%= research.sent_at&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %></li>
+              <li class="mb-3">依頼日　：<%= research.sent_at&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %></li>
               
-              <li>
+              <li class="mb-3">
                 回答期限：<%= research.deadline&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %>
                 
                 <%# 回答期限を過ぎている場合「期限超過」と表示 %>
-                <div class="index-deadline-status text-end pt-3">
-                  <% if research.overdue? %>
-                    <span class="bg-danger text-white rounded-pill px-2 py-1">期限超過</span>
-                  <% end %>
-                </div>
+                <% if research.overdue? %>
+                  <span class="bi bi-clock me-1 text-danger small">
+                    期限超過
+                  </span>
+                <% end %>
               </li>
               
-              <li>
+              <li class="mb-3">
                 リサーチ状況：
                 <span class="<%= class_names(
                   "border rounded-pill p-1",
@@ -66,7 +64,7 @@
 
               <%# 回答者側のみ表示 %>
               <% if current_user.id != research.user_id && research_recipient.present? %>
-                <li>
+                <li class="mb-3">
                   回答状況：
                   <span class="<%= class_names(
                     "border rounded-pill p-1",

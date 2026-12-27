@@ -1,11 +1,13 @@
 <h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">リサーチ一覧</h1>
 
-<%# 表示条件と検索機能 %>
-<%= render "index_controls" %>
+<div class="container">
+  <%# 表示条件と検索機能 %>
+  <%= render "index_controls" %>
 
-<%# リサーチ一覧の表示 %>
-<%= render "index_researches" %>
+  <%# リサーチ一覧の表示 %>
+  <%= render "index_researches" %>
 
-<div class="d-flex justify-content-center mt-5 mb-5">
-  <%= paginate @researches, theme: "bootstrap-5" %>
+  <div class="d-flex justify-content-center mt-5 mb-5">
+    <%= paginate @researches, theme: "bootstrap-5" %>
+  </div>
 </div>
