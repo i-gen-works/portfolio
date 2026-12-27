@@ -1,12 +1,24 @@
 <%# 一括ダウンロードボタン %>
-<div class="show-dl-btn mt-4">
+<div class="mt-4 d-flex flex-wrap justify-content-end gap-2 show-dl-btn">
+
+  <%# 回答情報CSV出力 %>
+  <% unless research.draft? %>
+    <%= link_to export_csv_research_path(research),
+        class: "btn btn-success",
+        data: { turbo: false } do %>
+      <i class="bi bi-filetype-csv me-2" aria-hidden="true"></i>
+      回答情報CSV出力
+    <% end %>
+  <% end %>
+
+  <%# 回答ファイルZIP出力 %>
   <%= link_to download_files_research_path(research),
       class: class_names(
         "btn btn-success",
         disabled: !has_answer_files
       ),
       data: { turbo: false } do %>
-    <i class="bi bi-cloud-download" aria-hidden="true"></i>
+    <i class="bi bi-file-earmark-zip me-2" aria-hidden="true"></i>
     回答ファイルの一括ダウンロード
   <% end %>
 </div>

@@ -84,5 +84,8 @@ gem "bootstrap5-kaminari-views"
 # ZIPファイルの生成
 gem "rubyzip"
 
+# CSVファイルの生成
+gem "csv"
+
 # 国際化対応
 gem "rails-i18n", "~> 8.1.0"

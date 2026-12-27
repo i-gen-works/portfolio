@@ -18,6 +18,10 @@ Rails.application.routes.draw do
         delete :remove_file
         get :download_files
       end
+
+      controller "researches/exports" do
+        get :export_csv
+      end
     end
 
     resources :research_recipients, only: [] do
