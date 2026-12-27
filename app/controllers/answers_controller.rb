@@ -2,7 +2,7 @@ class AnswersController < ApplicationController
   before_action :authenticate_user!
   before_action :set_research_recipient,
                 :ensure_not_draft,
-                :ensure_accepting,
+                :ensure_answerable,
                 :ensure_unanswered,
                 only: [ :new, :create ]
 
@@ -38,7 +38,7 @@ class AnswersController < ApplicationController
 
     @research = current_user.researches.find(params[:research_id])
 
-    # リサーチが下書きの場合は回答確認を禁止する
+    # 回答できないリサーチへの回答を禁止
     if @research.draft?
       raise ActiveRecord::RecordNotFound
     end
@@ -80,7 +80,7 @@ class AnswersController < ApplicationController
     )
   end
 
-  # リサーチが下書きの場合は回答確認を禁止する
+  # 回答できないリサーチへの回答を禁止
   def ensure_not_draft
     if @research_recipient.research.draft?
       raise ActiveRecord::RecordNotFound
@@ -88,10 +88,10 @@ class AnswersController < ApplicationController
   end
 
   # 回答受付中でないリサーチへの回答を禁止
-  def ensure_accepting
-    unless @research_recipient.research.accepting?
+  def ensure_answerable
+    unless @research_recipient.research.answerable?
       redirect_to research_path(@research_recipient.research),
-        alert: "このリサーチは回答を受け付けていません",
+        alert: "このリサーチには回答できません",
         status: :see_other
     end
   end

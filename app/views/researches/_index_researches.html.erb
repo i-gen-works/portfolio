@@ -13,8 +13,8 @@
       <div class="c-h col-12 col-md-6 col-lg-4">
         <div class="<%= class_names(
           "card border-2 shadow index-card", 
-          "border-primary": research.accepting?,
-          "border-warning": research.closed?,
+          "border-primary": research.answerable? && !research.overdue?,
+          "border-warning": research.overdue?,
           "border-secondary": research.completed? || research.draft?
         ) %>">
 
@@ -46,9 +46,7 @@
                 
                 <%# 回答期限を過ぎている場合「期限超過」と表示 %>
                 <div class="index-deadline-status text-end pt-3">
-                  <% if research.deadline.present? &&
-                        research.deadline <= Time.current &&
-                        !research.completed? %>
+                  <% if research.overdue? %>
                     <span class="bg-danger text-white rounded-pill px-2 py-1">期限超過</span>
                   <% end %>
                 </div>
@@ -58,8 +56,8 @@
                 リサーチ状況：
                 <span class="<%= class_names(
                   "border rounded-pill p-1",
-                  "border-primary text-primary": research.accepting?,
-                  "border-warning text-warning-emphasis": research.closed?,
+                  "border-primary text-primary": research.answerable? && !research.overdue?,
+                  "border-warning text-warning-emphasis": research.overdue?,
                   "border-secondary text-secondary": research.completed? || research.draft?
                   ) %>">
                   <%= research.r_status_japanese %>

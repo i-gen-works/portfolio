@@ -44,12 +44,13 @@
     <%= research.deadline&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %>
     
     <%# 回答期限を過ぎている場合「期限超過」と表示 %>
-    <% if research.deadline.present? &&
-          research.deadline <= Time.current &&
-          !research.completed? %>
+    <% if research.overdue? %>
       <span class="border border-danger text-danger rounded-pill p-1 small">
         期限超過
       </span>
+      <div class="text-danger small mt-2">
+        回答期限を過ぎていますが、引き続き回答できます。
+      </div>
     <% end %>
   </td>
 </tr>
@@ -59,8 +60,8 @@
   <td>
     <span class="<%= class_names(
       "border rounded-pill p-1",
-      "border-primary text-primary": research.accepting?,
-      "border-warning text-warning-emphasis": research.closed?,
+      "border-primary text-primary": research.answerable? && !research.overdue?,
+      "border-warning text-warning-emphasis": research.overdue?,
       "border-secondary text-secondary": research.completed? || research.draft?
     ) %>">
       <%= research.r_status_japanese %>
