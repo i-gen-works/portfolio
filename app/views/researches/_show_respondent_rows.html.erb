@@ -1,5 +1,5 @@
 <tr>
-  <th>回答状況</th>
+  <th scope="row">回答状況</th>
   <td>
     <span class="<%= class_names(
       "border rounded-pill p-1",
@@ -12,10 +12,10 @@
 </tr>
 
 <tr>
-  <th>現在の回答率</th>
+  <th scope="row">現在の回答率</th>
   <td>
-  <%# プログレスバーの表示 %>
-  <%= render "researches/show_answer_rate",
-      answer_rate: answer_rate %>
+    <%# プログレスバーの表示 %>
+    <%= render "researches/show_answer_rate",
+        answer_rate: answer_rate %>
   </td>
 </tr>

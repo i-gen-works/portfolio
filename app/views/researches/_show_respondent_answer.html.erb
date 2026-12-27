@@ -3,57 +3,44 @@
   <div class="mt-4">
     <%= link_to new_research_research_recipient_answer_path(research, research_recipient),
         class: class_names(
-          "btn btn-success fw-bold show-answer-btn",
+          "btn btn-success fw-bold w-100 py-2",
           disabled: research_recipient.answered? || !research.answerable?
         ) do %>
       <i class="bi bi-chat-square-text me-2" aria-hidden="true"></i>
-        回答する
+      回答する
     <% end %>
   </div>
 
-  <%# 回答内容の表示 %>
-  <div class="table-responsive">
-    <table class="table table-striped-columns answer-table">
-      <thead>
-        <tr>
-          <th scope="col">回答文</th>
-          <th scope="col">回答ファイル</th>
-          <th scope="col">回答日時</th>
-          <th scope="col">依頼者の確認状況</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <% if research_recipient.answer.blank? %>
-              まだ回答していません
-            <% else %>
-              <%= simple_format(research_recipient.answer.content) %>
-            <% end %>
-          </td>
-          <td>
-            <% if research_recipient.answer.blank? %>
-              未回答
-            <% elsif research_recipient.answer.files.attached? %>
-              <ul class="mb-0">
-                <% research_recipient.answer.files.each do |file| %>
-                  <li><%= link_to file.filename.to_s,
-                          rails_blob_path(file, disposition: :attachment) %>
-                  </li>
-                <% end %>
-              </ul>
-            <% else %>
-              添付ファイルなしで回答
-            <% end %>
-          </td>
-          <td>
-            <%= research_recipient.answer&.created_at&.strftime("%Y年%m月%d日 %H時%M分") || "未回答" %>
-          </td>
-          <td>
-            <%= research_recipient.answer&.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "-" %>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <h3 class="fs-5 fw-bold border-bottom border-primary pb-2 mt-5 mb-4">回答状況</h3>
+
+  <%# 自身の回答情報 %>
+  <div class="mt-3 mb-5">
+    <% answer = research_recipient.answer %>
+
+    <div class="card">
+      <div class="card-body">
+        <% if answer.present? %>
+          <%= render "show_answer_content",
+              answer: answer %>
+
+          <hr>
+          <div class="small text-secondary">
+            <div>
+              回答日時：
+              <%= answer.created_at.strftime("%Y年%m月%d日 %H時%M分") %>
+            </div>
+
+            <div>
+              依頼者の確認：
+              <%= answer.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "未確認" %>
+            </div>
+          </div>
+        <% else %>
+          <p class="text-secondary mb-2">
+            未回答
+          </p>
+        <% end %>
+      </div>
+    </div>
   </div>
 <% end %>

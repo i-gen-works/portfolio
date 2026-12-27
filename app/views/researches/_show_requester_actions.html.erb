@@ -1,9 +1,16 @@
-<div class="d-flex justify-content-end align-items-center gap-2 flex-wrap show-btns">
-  
+<div class="d-flex justify-content-end align-items-center flex-wrap gap-2 my-4">
+
+  <%# お気に入り登録 %>
+  <%= render "favorites/favorite_button",
+    research: research,
+    favorited: favorited,
+    source: "show",
+    index_params: {} %>
+
   <%# 期限超過、または、リサーチ完了の場合は無効化 %>
-  <%= link_to edit_research_path(research), 
+  <%= link_to edit_research_path(research),
       class: class_names(
-        "btn btn-outline-success me-2",
+        "btn btn-outline-success",
         disabled: !research.draft? &&
           (research.deadline <= Time.current || research.completed?)
       ) do %>
@@ -12,12 +19,12 @@
     編集
   <% end %>
 
-  <%= button_to research_path(research), 
+  <%= button_to research_path(research),
       method: :delete,
       form: {
         data: { turbo_confirm: "本当に削除しますか？" }
       },
-      class: "btn btn-outline-danger me-2" do %>
+      class: "btn btn-outline-danger" do %>
 
     <i class="bi bi-trash me-2" aria-hidden="true"></i>
     削除
@@ -34,6 +41,5 @@
 
     <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
     リサーチ完了
-  <% end %>  
+  <% end %>
 </div>
-

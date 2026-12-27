@@ -1,0 +1,30 @@
+<div class="row g-3">
+  <%# 回答本文 %>
+  <div class="col-12 col-lg-7 text-break">
+    <div class="small fw-bold text-secondary mb-2">
+      回答本文
+    </div>
+    <%= simple_format(answer.content, class: "answer-body mb-2") %>
+  </div>
+
+  <%# 回答ファイル %>
+  <div class="col-12 col-lg-5 text-break">
+    <div class="small fw-bold text-secondary mb-2">
+      回答ファイル
+    </div>
+
+    <% if answer.files.attached? %>
+      <ul class="list-unstyled mb-0">
+        <% answer.files.each do |file| %>
+          <li class="mb-2">
+            <i class="bi bi-paperclip me-1" aria-hidden="true"></i>
+            <%= link_to file.filename.to_s,
+                rails_blob_path(file, disposition: :attachment) %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <span class="text-secondary">添付ファイルなし</span>
+    <% end %>
+  </div>
+</div>

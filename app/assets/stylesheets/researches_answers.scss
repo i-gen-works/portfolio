@@ -14,76 +14,26 @@
   font-family: "BIZ UDPGothic", sans-serif;
 }
 
-// 詳細画面・依頼内容（依頼側）
-.show-title {
-  border-left: 20px solid #6495ED;
-  background-color: #F0F8FF;
-  padding: 15px 0px 15px 20px;
-  margin-bottom: 30px;
-}
-.show-btns {
-  text-align: right;
-  margin-top: 50px;
-  margin-right: 10%;
-}
-.show-request-table {
-  width: 80%;
-  margin: 0 auto;
-  margin-top: 10px;
-  vertical-align: middle;
-  font-size: 20px;
-}
+// 詳細画面
 .show-request-table th {
   width: 15%;
   text-align: center;
   background-color: #FAF0E6;
 }
-.show-request-table td{
-  font-family: serif;
+.show-request-table td {
+  font-family: "BIZ UDPMincho", serif;
 }
-.show-table-body {
-  height: 200px;
+.answer-body {
+  font-family: "BIZ UDPMincho", serif;
 }
-.show-files {
-  padding: 10px;
-}
-
-// 詳細画面・回答（依頼側）
-.show-list-title{
-  margin-top: 50px;
-  border-left: 20px solid #6495ED;
-  background-color: #F0F8FF;
-  padding: 10px 0px 10px 20px;
-}
-.show-dl-btn {
-  text-align: right;
-  margin-right: 5%;
-}
-.show-progress-area {
-  width: 80%;
-  margin-right: auto;
-  margin-left: auto;
-}
-.answer-table{
-  width: 100%;
-  margin: 0 auto;
-  margin-top: 20px;
-  vertical-align: middle;
-  font-size: 15px;
-}
-.answer-table th{
-  background-color: linen;
-}
-
-// 回答（回答側）
-.show-recipient-confirm-btn {
-  text-align: right;
-  margin-right: 10%;
-}
-.show-answer-btn{
-  width: 80%;
-  margin-left: 10%;
-  letter-spacing: 3px;
+@media (min-width: 992px) {
+  .answer-list {
+    max-height: 600px;
+    overflow-y: auto;
+  }
+  .answer-list > .card {
+    flex-shrink: 0;
+  }
 }
 
 // 回答（回答画面）
