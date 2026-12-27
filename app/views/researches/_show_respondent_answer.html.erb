@@ -3,7 +3,7 @@
   <div class="mt-4">
     <%= link_to new_research_research_recipient_answer_path(research, research_recipient),
         class: class_names(
-          "btn btn-warning fw-bold show-answer-btn",
+          "btn btn-success fw-bold show-answer-btn",
           disabled: research_recipient.answered? || !research.answerable?
         ) do %>
       <i class="bi bi-envelope-arrow-up p-2" aria-hidden="true"></i>

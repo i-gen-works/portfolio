@@ -4,7 +4,7 @@
   <%# 回答情報CSV出力 %>
   <% unless research.draft? %>
     <%= link_to export_csv_research_path(research),
-        class: "btn btn-success",
+        class: "btn btn-outline-success",
         data: { turbo: false } do %>
       <i class="bi bi-filetype-csv me-2" aria-hidden="true"></i>
       回答情報CSV出力
@@ -14,7 +14,7 @@
   <%# 回答ファイルZIP出力 %>
   <%= link_to download_files_research_path(research),
       class: class_names(
-        "btn btn-success",
+        "btn btn-outline-success",
         disabled: !has_answer_files
       ),
       data: { turbo: false } do %>
@@ -108,7 +108,7 @@
                     form: {
                       data: { turbo_confirm: "本当に回答者に通知してよろしいですか？" },
                     },
-                    class: "btn btn-primary" do %>                  
+                    class: "btn btn-outline-success" do %>
                   <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
                   回答者へ確認通知
                 <% end %>

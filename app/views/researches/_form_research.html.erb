@@ -102,7 +102,7 @@
       
           <%= link_to remove_file_research_path(research, file_id: file.id),
               data: { turbo_method: :delete },
-              class: "btn btn-sm text-danger",
+              class: "btn btn-sm btn-outline-danger",
               aria: { label: "#{file.filename}を削除" } do %>
             <i class="bi bi-trash" aria-hidden="true"></i>
           <% end %>
@@ -115,7 +115,7 @@
   <div class="d-flex justify-content-center gap-3 mt-4">
     <%# 新規作成・編集完了の場合 %>
     <%= f.button type: "submit", name: "send",
-        class: "btn btn-outline-success fw-bold" do %>
+        class: "btn btn-success fw-bold" do %>
       <i class="bi bi-send me-2" aria-hidden="true"></i>
       <%= research.persisted? && !research.draft? ? "編集する" : "送信する" %>
     <% end %>

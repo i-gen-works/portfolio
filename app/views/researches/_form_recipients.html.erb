@@ -31,7 +31,7 @@
           <%= hidden_field_tag "user_ids[]", user_id, id: nil %>
         <% end %>
         
-        <%= f.submit "検索", class:"btn btn-secondary px-3" %>
+        <%= f.submit "検索", class:"btn btn-outline-success px-3" %>
       </div>
 
       <p class="form-text mb-0">
@@ -147,7 +147,7 @@
                 <%= hidden_field_tag :user_id, user.id, id: nil %>
                   
                 <%= button_tag type: "submit",
-                    class: "btn btn-sm text-danger",
+                    class: "btn btn-sm btn-outline-danger",
                     aria: { label: "#{user.name}を回答者から削除"} do %>
                   <i class="bi bi-x-circle" aria-hidden="true"></i>
                 <% end %>

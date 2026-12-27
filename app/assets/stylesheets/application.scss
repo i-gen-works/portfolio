@@ -54,3 +54,16 @@ footer {
 footer p {
   margin: 0;
 }
+
+// ボタンの配色調整
+.btn-outline-warning {
+  --bs-btn-color: #997404;
+  --bs-btn-border-color: #997404;
+  --bs-btn-disabled-color: #997404;
+  --bs-btn-disabled-border-color: #997404;
+}
+
+.btn-success {
+  --bs-btn-hover-bg: #0f5132;
+  --bs-btn-hover-border-color: #0f5132;
+}
