@@ -1,0 +1,19 @@
+<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">グループ編集</h1>
+
+<div class="container mb-5">
+
+  <%# グループ一覧へ戻るボタン %>
+  <div class="d-flex justify-content-end mb-3">
+    <%= link_to groups_path,
+        class: "btn btn-outline-secondary" do %>
+      <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+      グループ一覧
+    <% end %>
+  </div>
+
+  <%# グループ編集フォーム %>
+  <%= render "form",
+      group: @group,
+      user_contacts: @user_contacts,
+      user_contact_ids: @user_contact_ids %>
+</div>

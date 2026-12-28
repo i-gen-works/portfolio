@@ -9,7 +9,7 @@ class UsersController < ApplicationController
   end
 
   def update
-    if @user.update(user_params)
+    if @user.update_with_password(user_params)
       redirect_to user_path(@user),
       notice: "アカウント情報を更新しました",
       status: :see_other
@@ -20,6 +20,11 @@ class UsersController < ApplicationController
 
   private
 
+  # ストロングパラメーター
+  def user_params
+    params.expect(user: [ :name, :email, :current_password ])
+  end
+
   def set_user
     @user = current_user
 
@@ -27,9 +32,5 @@ class UsersController < ApplicationController
     unless @user.id.to_s == params[:id]
       raise ActiveRecord::RecordNotFound
     end
-  end
-
-  def user_params
-    params.require(:user).permit(:name, :email)
   end
 end

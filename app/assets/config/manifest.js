@@ -2,3 +2,15 @@
 //= link_directory ../stylesheets .css
 //= link_tree ../../javascript .js
 //= link bootstrap.bundle.min.js
+//= link bootstrap-icons.css
+//= link bootstrap-icons.woff2
+//= link bootstrap-icons.woff
+//= link biz-fonts.css
+//= link biz-udgothic-regular.woff2
+//= link biz-udgothic-bold.woff2
+//= link biz-udpgothic-regular.woff2
+//= link biz-udpgothic-bold.woff2
+//= link biz-udmincho-regular.woff2
+//= link biz-udmincho-bold.woff2
+//= link biz-udpmincho-regular.woff2
+//= link biz-udpmincho-bold.woff2

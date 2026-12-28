@@ -3,22 +3,30 @@ Rails.application.routes.draw do
     resource :favorite, only: [ :create, :destroy ], controller: :favorites
 
     collection do
-      get :search_user
-      post :add_user
-      post :remove_user
-      post :add_group
+      controller "researches/recipients" do
+        get :search_user
+        post :add_user
+        post :remove_user
+        post :add_group
+      end
     end
 
     member do
       patch :complete
-      delete :remove_file
-      get :download_files
+
+      controller "researches/attachments" do
+        delete :remove_file
+        get :download_files
+      end
+
+      controller "researches/exports" do
+        get :export_csv
+      end
     end
 
     resources :research_recipients, only: [] do
       member do
         patch :confirm
-        patch :view
       end
 
       resource :answer, only: [ :new, :create ] do

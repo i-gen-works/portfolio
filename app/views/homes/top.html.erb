@@ -1,55 +1,403 @@
-<nav class="top-header mt-4">
-  <%= link_to root_path, class: "top-header-brand" do %>
-    <%= image_tag "Simple_Research-logo.png", class: "header-logo" %>
-  <% end %>
-  <div class="top-header-actions">
-    <%= link_to "新規登録", new_user_registration_path, class: "btn btn-outline-primary me-4" %>
-    <%= link_to "ログイン", new_user_session_path, class: "btn btn-outline-success" %>
-  </div>
-</nav>
-
-
-<div class="mt-4 border top-titles">
-  <h1 class="mt-5 main-title">調査を、もっと「シンプル」に。</h1>
-  <p class="mt-4 mb-5 text-secondary sub-title fs-4">Simple_Researchは、調査依頼から回答回収までを一元管理するWebアプリです。</p>
-</div>
-
-<div class="top-section mt-4">
-  <div class="top-section-title">
-    <p class="text-secondary">官公庁・企業の調査業務ご担当者様へ</p>
-    <h2>こんな悩みはありませんか？</h2>
+<div class="container">
+  <div class="border-bottom">
+    <h1 class="mt-5 text-center main-title">調査を、もっと「シンプル」に。</h1>
+    <p class="mt-4 mb-5 fs-4 text-secondary text-center">
+        Simple_Researchは、
+        調査依頼から回答回収までを一元管理するWebアプリケーションです。
+    </p>
   </div>
 
-  <div class="row row-cols-1 row-cols-md-3 g-4 mt-3 mb-5">
-    <div class="col">
-      <div class="card h-100">
-        <%= image_tag "illustration1.png",class: "card-img-top illustration", alt: "写真1", loading: "lazy" %>
-        <div class="card-body">
-          <h5 class="card-title fs-5">お悩み①</h5>
-          <p class="card-text">大量の受信メールに回答が埋もれ、必要な調査関連の返信を探し出すのが大変...</p>
+  <div class="mt-4">
+    <p class="text-secondary text-center">官公庁・企業の調査業務ご担当者様へ</p>
+    <h2 class="text-center">こんな悩みはありませんか?</h2>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4 mt-4 mb-5">
+      <div class="col">
+        <div class="card h-100">
+          <%= image_tag "email-overload.png",
+              class: "card-img-top w-100 p-2 object-fit-contain",
+              alt: "写真1",
+              loading: "lazy" %>
+
+          <div class="card-body">
+            <h5 class="card-title fs-5 text-center">お悩み①</h5>
+            <p class="card-text">大量の受信メールに回答が埋もれ、必要な調査関連の返信を探し出すのが大変...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card h-100">
+          <%= image_tag "missed-request.png",
+              class: "card-img-top w-100 p-2 object-fit-contain",
+              alt: "写真2",
+              loading: "lazy" %>
+
+          <div class="card-body">
+            <h5 class="card-title fs-5 text-center">お悩み②</h5>
+            <p class="card-text">回答者が依頼メールを見落とし、再確認や督促に追われてしまう...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card h-100">
+          <%= image_tag "complex-application.png",
+              class: "card-img-top w-100 p-2 object-fit-contain",
+              alt: "写真3",
+              loading: "lazy" %>
+
+          <div class="card-body">
+            <h5 class="card-title fs-5 text-center">お悩み③</h5>
+            <p class="card-text">便利そうなアプリを導入したものの、機能が多すぎて操作を覚えるのに時間が掛かってしまう...</p>
+          </div>
         </div>
       </div>
     </div>
-    
-    <div class="col">
-      <div class="card h-100">
-        <%= image_tag "illustration2.png",class: "card-img-top illustration", alt: "写真2", loading: "lazy" %>
-        <div class="card-body">
-          <h5 class="card-title fs-5">お悩み②</h5>
-          <p class="card-text">回答者が依頼メールを見落とし、再確認や督促に追われてしまう...</p>
+  </div>
+
+  <%# アプリの特徴 %>
+  <div class="mx-auto w-50 bg-secondary-subtle down-triangle" aria-hidden="true"></div>
+    <div class="mt-5">
+      <h2 class="d-flex justify-content-center fw-bold">
+        Simple_Researchは、これらのお悩みをまとめて解決します!
+      </h2>
+    </div>
+
+    <%# カルーセル %>
+    <div id="featureCarousel"
+         class="carousel slide carousel-fade border mt-5 rounded-3 p-3"
+         data-bs-ride="carousel"
+         data-bs-interval="10000">
+
+      <div class="carousel-inner mt-3">
+
+        <%# 特徴その１ %>
+        <div class="carousel-item active">
+          <div class="text-center">
+
+            <h2 class="fs-5 text-success fw-bold mb-4">
+              特徴その1
+            </h2>
+
+            <p class="fs-4 fw-bold mb-4">
+              一覧画面で一元管理
+            </p>
+
+            <div class="row align-items-center g-4">
+
+              <%# 左側：画像 %>
+              <div class="col-12 col-lg-7">
+                <button type="button"
+                        class="btn p-0 border-0 w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#indexModal">
+
+                  <%= image_tag "index.png",
+                      class: "d-block w-100 border rounded-3 shadow-sm",
+                      alt: "一覧画面" %>
+
+                  <span class="d-block small text-secondary mt-2">
+                    <i class="bi bi-zoom-in me-1" aria-hidden="true"></i>
+                    クリックして拡大
+                  </span>
+                </button>
+              </div>
+
+              <%# 右側：説明文 %>
+              <div class="col-12 col-lg-5 text-start fw-bold">
+                <p class="d-flex align-items-start mb-4">
+                  <i class="bi bi-check-circle-fill text-success me-3"
+                     aria-hidden="true"></i>
+                  <span>
+                    1調査1フォームで、リサーチ案件を一覧表示
+                  </span>
+                </p>
+
+                <p class="d-flex align-items-start mb-4">
+                  <i class="bi bi-check-circle-fill text-success me-3"
+                     aria-hidden="true"></i>
+                  <span>
+                    大量のメールから探し出す手間を削減
+                  </span>
+                </p>
+
+                <p class="d-flex align-items-start mb-4">
+                  <i class="bi bi-check-circle-fill text-success me-3"
+                     aria-hidden="true"></i>
+                  <span>
+                    回答者による依頼の見落としを軽減!
+                  </span>
+                </p>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <%# 特徴その2 %>
+        <div class="carousel-item">
+          <div class="text-center">
+
+            <h2 class="fs-5 text-success fw-bold mb-4">
+              特徴その2
+            </h2>
+
+            <p class="fs-4 fw-bold mb-4">
+              シンプルな操作でリサーチを簡単作成
+            </p>
+
+            <div class="row align-items-center g-4">
+
+              <%# 左側：画像 %>
+              <div class="col-12 col-lg-7">
+                <button type="button"
+                        class="btn p-0 border-0 w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#newModal">
+
+                  <%= image_tag "new.png",
+                      class: "d-block w-100 border rounded-3 shadow-sm",
+                      alt: "新規作成画面" %>
+
+                  <span class="d-block small text-secondary mt-2">
+                    <i class="bi bi-zoom-in me-1" aria-hidden="true"></i>
+                    クリックして拡大
+                  </span>
+                </button>
+              </div>
+
+              <%# 右側：説明文 %>
+              <div class="col-12 col-lg-5 text-start fw-bold">
+                <p class="d-flex align-items-start mb-4">
+                  <i class="bi bi-check-circle-fill text-success me-3"
+                     aria-hidden="true"></i>
+                  <span>
+                    シンプルでわかりやすい入力フォーム
+                  </span>
+                </p>
+
+                <p class="d-flex align-items-start mb-4">
+                  <i class="bi bi-check-circle-fill text-success me-3"
+                     aria-hidden="true"></i>
+                  <span>
+                    直感的な操作で、今日から誰でも簡単に依頼作成
+                  </span>
+                </p>
+
+                <p class="d-flex align-items-start mb-4">
+                  <i class="bi bi-check-circle-fill text-success me-3"
+                     aria-hidden="true"></i>
+                  <span>
+                    複雑な操作や設定は不要!
+                  </span>
+                </p>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <%# 特徴その3 %>
+        <div class="carousel-item">
+          <div class="text-center">
+
+            <h2 class="fs-5 text-success fw-bold mb-4">
+              特徴その3
+            </h2>
+
+            <p class="fs-4 fw-bold mb-4">
+              回答を1件ずつ確認する手間を軽減
+            </p>
+
+            <div class="row align-items-center g-4">
+
+              <%# 左側：画像 %>
+              <div class="col-12 col-lg-7">
+                <button type="button"
+                        class="btn p-0 border-0 w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#showModal">
+
+                  <%= image_tag "show.png",
+                      class: "d-block w-100 border rounded-3 shadow-sm",
+                      alt: "詳細画面" %>
+
+                  <span class="d-block small text-secondary mt-2">
+                    <i class="bi bi-zoom-in me-1" aria-hidden="true"></i>
+                    クリックして拡大
+                  </span>
+                </button>
+              </div>
+
+              <%# 右側：説明文 %>
+              <div class="col-12 col-lg-5 text-start fw-bold">
+                <p class="d-flex align-items-start mb-4">
+                  <i class="bi bi-check-circle-fill text-success me-3"
+                     aria-hidden="true"></i>
+                  <span>
+                    すべての回答内容をひと目で確認
+                  </span>
+                </p>
+
+                <p class="d-flex align-items-start mb-4">
+                  <i class="bi bi-check-circle-fill text-success me-3"
+                     aria-hidden="true"></i>
+                  <span>
+                    回答情報はCSV、添付ファイルはZIPファイルで一括回収
+                  </span>
+                </p>
+
+                <p class="d-flex align-items-start mb-4">
+                  <i class="bi bi-check-circle-fill text-success me-3"
+                     aria-hidden="true"></i>
+                  <span>
+                    回答の取りまとめに費やす時間を削減!
+                  </span>
+                </p>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <%# スライド切替ボタン %>
+      <div class="d-flex justify-content-center gap-3 mt-4">
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                data-bs-target="#featureCarousel"
+                data-bs-slide="prev"
+                aria-label="前のスライド">
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </button>
+
+        <button type="button"
+                class="btn btn-outline-secondary"
+                data-bs-target="#featureCarousel"
+                data-bs-slide="next"
+                aria-label="次のスライド">
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+
+      </div>
+    </div>
+
+    <%# 拡大モーダル %>
+    <div class="modal fade"
+         id="indexModal"
+         tabindex="-1"
+         aria-labelledby="indexModalLabel"
+         aria-hidden="true">
+
+      <%# 特徴1 %>
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="indexModalLabel">
+              一覧画面
+            </h2>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="閉じる">
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <%= image_tag "index.png",
+                class: "d-block w-100",
+                alt: "一覧画面の拡大表示" %>
+          </div>
+
         </div>
       </div>
     </div>
-    
-    <div class="col">    
-      <div class="card h-100">
-        <%= image_tag "illustration3.png",class: "card-img-top illustration", alt: "写真3", loading: "lazy" %>
-        <div class="card-body">
-          <h5 class="card-title fs-5">お悩み③</h5>
-          <p class="card-text">便利そうなアプリを導入したものの、機能が多すぎて操作を覚えるのに時間が掛かってしまう...</p>
+
+    <%# 特徴2 %>
+    <div class="modal fade"
+         id="newModal"
+         tabindex="-1"
+         aria-labelledby="newModalLabel"
+         aria-hidden="true">
+
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="newModalLabel">
+              新規作成画面
+            </h2>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="閉じる">
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <%= image_tag "new.png",
+                class: "d-block w-100",
+                alt: "新規作成画面の拡大表示" %>
+          </div>
+
         </div>
       </div>
-    </div>  
-  </div>
-</div>
+    </div>
 
+    <%# 特徴3 %>
+    <div class="modal fade"
+         id="showModal"
+         tabindex="-1"
+         aria-labelledby="showModalLabel"
+         aria-hidden="true">
+
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="showModalLabel">
+              詳細画面
+            </h2>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="閉じる">
+            </button>
+          </div>
+
+          <div class="modal-body">
+            <%= image_tag "show.png",
+                class: "d-block w-100",
+                alt: "詳細画面の拡大表示" %>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  <%# 新規登録への誘導 %>
+  <div class="mx-auto w-50 mt-5 bg-success-subtle down-triangle" aria-hidden="true"></div>
+
+  <div class="my-5 text-center">
+      <h2 class="text-success fw-bold">
+        まずは登録から!
+      </h2>
+      <h3 class="fw-bold mt-4 mb-5 fs-4">
+        Simple_Researchで充実した毎日を!
+      </h3>
+
+      <%= link_to new_user_registration_path,
+          class: "btn btn-primary btn-lg px-5 py-3" do %>
+        <i class="bi bi-person-plus me-2" aria-hidden="true"></i>
+        新規登録
+      <% end %>
+  </div>
+
+</div>

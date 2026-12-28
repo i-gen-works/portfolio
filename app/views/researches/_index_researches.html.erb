@@ -1,0 +1,101 @@
+<% if researches.empty? %>
+  <div class="text-center text-secondary py-5">
+    <i class="bi bi-folder2-open fs-1" aria-hidden="true"></i>
+    <p class="mt-3">リサーチはありません。</p>
+  </div>
+  
+<% else %>
+  <div class="row g-3 mt-2">
+    <% researches.each do |research| %>
+
+      <% research_recipient = research_recipients[research.id] %>
+
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="<%= class_names(
+          "card border-2 shadow h-100 index-card",
+          "border-primary": research.answerable? && !research.overdue?,
+          "border-warning": research.overdue?,
+          "border-secondary": research.completed? || research.draft?
+        ) %>">
+
+          <h2 class="card-header fs-6 mb-0 d-flex align-items-center flex-shrink-0 lh-base">
+            <%= research.title %>
+
+            <% if new_arrival_research_ids.include?(research.id) %>
+              <i class="bi bi-circle-fill text-warning ms-2 small"
+                 title="新着"
+                 role="img"
+                 aria-label="新着の回答依頼">
+              </i>
+            <% end %>
+          </h2>
+            
+          <div class="card-body mt-3 d-flex flex-column lh-base index-card-body">
+            <ul>
+              <li class="mb-3">
+                依頼者：
+                <%= research.user_id == current_user.id ? "マイリサーチ" : research.user.name %>
+              </li>
+
+              <li class="mb-3">依頼日　：<%= research.sent_at&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %></li>
+              
+              <li class="mb-3">
+                回答期限：<%= research.deadline&.strftime("%Y年%m月%d日 %H時%M分") || "未設定" %>
+                
+                <%# 回答期限を過ぎている場合「期限超過」と表示 %>
+                <% if research.overdue? %>
+                  <span class="bi bi-clock me-1 text-danger small">
+                    期限超過
+                  </span>
+                <% end %>
+              </li>
+              
+              <li class="mb-3">
+                リサーチ状況：
+                <span class="<%= class_names(
+                  "border rounded-pill p-1",
+                  "border-primary text-primary": research.answerable? && !research.overdue?,
+                  "border-warning text-warning-emphasis": research.overdue?,
+                  "border-secondary text-secondary": research.completed? || research.draft?
+                  ) %>">
+                  <%= research.r_status_japanese %>
+                </span>
+              </li>
+
+              <%# 回答者側のみ表示 %>
+              <% if current_user.id != research.user_id && research_recipient.present? %>
+                <li class="mb-3">
+                  回答状況：
+                  <span class="<%= class_names(
+                    "border rounded-pill p-1",
+                    "border-danger text-danger": research_recipient.unanswered?,
+                    "border-primary text-primary": research_recipient.answered?
+                  ) %>">
+                      <%= research_recipient.rr_status_japanese %>
+                    </span>
+                </li>
+              <% end %>
+            </ul>
+
+            <%= link_to "詳細表示",
+                research_path(research),
+                class: "btn btn-outline-success w-100 mt-auto",
+                aria: { label: "詳細表示:#{research.title}" } %>
+            
+            <%= render "favorites/favorite_button",
+                research: research,
+                favorited: favorite_research_ids.include?(research.id),
+                source: "index",
+                index_params: {
+                  role: role,
+                  filter: filter,
+                  sort: sort,
+                  search: params[:search],
+                  page: params[:page] 
+                } %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>

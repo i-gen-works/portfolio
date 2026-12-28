@@ -1,0 +1,123 @@
+<%# 一括ダウンロードボタン %>
+<div class="d-flex justify-content-end align-items-center flex-wrap gap-2 my-4">
+
+  <%# 回答情報CSV出力 %>
+  <% unless research.draft? %>
+    <%= link_to export_csv_research_path(research),
+        class: "btn btn-outline-success",
+        data: { turbo: false } do %>
+      <i class="bi bi-filetype-csv me-2" aria-hidden="true"></i>
+      回答情報CSV出力
+    <% end %>
+  <% end %>
+
+  <%# 回答ファイルZIP出力 %>
+  <%= link_to download_files_research_path(research),
+      class: class_names(
+        "btn btn-outline-success",
+        disabled: !has_answer_files
+      ),
+      data: { turbo: false } do %>
+    <i class="bi bi-file-earmark-zip me-2" aria-hidden="true"></i>
+    回答ファイルの一括ダウンロード
+  <% end %>
+</div>
+
+<%# 回答率の表示 %>
+<div class="w-100 my-4">
+  <p class="text-secondary">
+    現在の回答率
+      （<%= recipient_count %> 人中 <%= answered_count %> 人が回答済み）
+  </p>
+
+  <%# プログレスバーの表示 %>
+  <%= render "researches/show_answer_rate",
+      answer_rate: answer_rate %>
+</div>
+
+<%# 回答者ごとの回答情報 %>
+<div class="d-flex flex-column gap-3 mb-5 answer-list">
+  <% if research_recipients.empty? %>
+    <p class="text-secondary mb-0">
+      回答者が登録されていません。
+    </p>
+  <% end %>
+
+  <% research_recipients.each do |research_recipient| %>
+    <% answer = research_recipient.answer %>
+
+    <div class="card">
+      <%# 回答者情報 %>
+      <div class="card-header d-flex align-items-center flex-wrap gap-2">
+        <span class="fw-bold text-break">
+          <i class="bi bi-person me-1" aria-hidden="true"></i>
+          <%= research_recipient.user.name %>
+        </span>
+
+        <span class="text-secondary small text-break">
+          <%= research_recipient.user.user_code %>
+        </span>
+
+        <span class="<%= class_names(
+          "ms-auto border rounded-pill px-2 py-1 small text-nowrap",
+          "border-danger text-danger": research_recipient.unanswered?,
+          "border-primary text-primary": research_recipient.answered?
+        ) %>">
+          <%= research_recipient.rr_status_japanese %>
+        </span>
+      </div>
+
+      <div class="card-body">
+        <% if answer.present? %>
+          <%= render "show_answer_content",
+              answer: answer %>
+
+          <hr>
+        <% else %>
+          <p class="text-secondary mb-2">
+            未回答
+          </p>
+        <% end %>
+
+        <%# 確認日時・回答日時・確認通知 %>
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div class="small text-secondary">
+            <div>
+              依頼確認：
+              <%= research_recipient.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "未確認" %>
+            </div>
+
+            <% if answer.present? %>
+              <div>
+                回答日時：
+                <%= answer.created_at.strftime("%Y年%m月%d日 %H時%M分") %>
+              </div>
+            <% end %>
+          </div>
+
+          <% if answer.present? %>
+            <% if answer.confirmed_at.present? %>
+              <div class="small text-success">
+                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                回答確認済
+                <div>
+                  <%= answer.confirmed_at.strftime("%Y年%m月%d日 %H時%M分") %>
+                </div>
+              </div>
+            <% else %>
+              <%= button_to confirm_research_research_recipient_answer_path(research, research_recipient),
+                  method: :patch,
+                  form: {
+                    data: { turbo_confirm: "本当に回答者に通知してよろしいですか？" }
+                  },
+                  class: "btn btn-outline-success" do %>
+                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                回答者へ確認通知
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

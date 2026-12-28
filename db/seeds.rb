@@ -7,3 +7,8 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+# 開発環境専用の検証データ
+if Rails.env.development? && ENV["GENERATE_DEVELOPMENT_SEEDS"] == "1"
+  require_relative "seeds/development"
+end

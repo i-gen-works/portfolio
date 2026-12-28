@@ -21,28 +21,30 @@
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <%# ファビコン（ブラウザのタブ用） %>
-    <%= favicon_link_tag("Simple_Research(favicon).ico")%>
+    <%= favicon_link_tag("simple-research-favicon.ico")%>
     <%# ファビコン（Apple端末のホーム画面用） %>
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%# スタイルシートの読み込み %>
+    <%= stylesheet_link_tag "bootstrap-icons", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "biz-fonts", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
 
 
   </head>
 
-  <body>
-    <%# ログイン時のみヘッダーを表示 %>
+  <body class="d-flex flex-column min-vh-100">
+    <%# ログイン時のヘッダー %>
     <% if user_signed_in? %>
       <header>
         <nav class="navbar navbar-expand-lg bg-white border-bottom">
           <div class="container-fluid">
             <%# ロゴ %>
             <%= link_to researches_path, class: "navbar-brand" do %>
-              <%= image_tag "Simple_Research-logo.png", class: "header-logo", alt: "ロゴ"%>
+              <%= image_tag "simple-research-logo.png", class: "header-logo d-block", alt: "ロゴ"%>
             <% end %>
-          
+
             <button class="navbar-toggler"
                     type="button"
                     data-bs-toggle="collapse"
@@ -54,36 +56,36 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-              <ul class="navbar-nav gap-3 ms-auto">
+              <ul class="navbar-nav gap-2 gap-lg-3 ms-auto">
                 <li class="nav-item">
                   <%= link_to researches_path,
                       class: class_names(
                         "nav-link",
                         active: current_page?(researches_path)
                       ) do %>
-                    <i class="bi bi-house-door-fill me-2"></i>
+                    <i class="bi bi-house-door-fill me-2" aria-hidden="true"></i>
                     <span class="small">リサーチ一覧</span>
                   <% end %>
                 </li>
-                
+
                 <li class="nav-item">
                   <%= link_to new_research_path,
                       class: class_names(
                         "nav-link",
                         active: current_page?(new_research_path)
                       ) do %>
-                    <i class="bi bi-file-plus-fill me-2"></i>
+                    <i class="bi bi-file-plus-fill me-2" aria-hidden="true"></i>
                     <span class="small">新規作成</span>
                   <% end %>
                 </li>
-                
+
                 <li class="nav-item">
                   <%= link_to user_contacts_path,
                       class: class_names(
                         "nav-link",
                         active: controller_name.in?(["user_contacts", "groups"])
                       ) do %>
-                    <i class="bi bi-people-fill me-2"></i>
+                    <i class="bi bi-people-fill me-2" aria-hidden="true"></i>
                     <span class="small">登録ユーザー</span>
                   <% end %>
                 </li>
@@ -94,7 +96,7 @@
                         "nav-link",
                         active: current_page?(user_path(current_user))
                       ) do %>
-                    <i class="bi bi-person-circle me-2"></i>
+                    <i class="bi bi-person-circle me-2" aria-hidden="true"></i>
                     <span class="small">マイページ</span>
                   <% end %>
                 </li>
@@ -103,33 +105,72 @@
           </div>
         </nav>
       </header>
+
+    <% else %>
+      <header>
+        <nav class="navbar navbar-expand-lg bg-white border-bottom">
+          <div class="container-fluid">
+            <%# ロゴ %>
+            <%= link_to root_path, class: "navbar-brand" do %>
+              <%= image_tag "simple-research-logo.png", class: "header-logo d-block", alt: "ロゴ"%>
+            <% end %>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="ナビゲーションの切り替え">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+              <ul class="navbar-nav gap-2 gap-lg-3 ms-auto">
+                <li class="nav-item">
+                  <%= link_to new_user_registration_path, class: "nav-link" do %>
+                    <i class="bi bi-person-plus me-2" aria-hidden="true"></i>
+                    <span class="small">新規登録</span>
+                  <% end %>
+                </li>
+
+                <li class="nav-item">
+                  <%= link_to new_user_session_path, class: "nav-link" do %>
+                    <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>
+                    <span class="small">ログイン</span>
+                  <% end %>
+                </li>
+              </ul>
+            </div>
+        </nav>
+      </header>
     <% end %>
 
     <%# noticeの表示 %>
     <% if notice.present? %>
-      <div class="alert alert-success mx-4 mt-3" role="alert">
-        <i class="bi bi-check-lg me-2"></i>
+      <div class="alert alert-success mx-3 mx-md-4 mt-3" role="alert">
+        <i class="bi bi-check-lg me-2" aria-hidden="true"></i>
         <%= notice %>
       </div>
     <% end %>
 
     <%# alertの表示 %>
     <% if alert.present? %>
-      <div class="alert alert-danger mx-4 mt-3" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <div class="alert alert-danger mx-3 mx-md-4 mt-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
         <%= alert %>
       </div>
     <% end %>
-    
-    <main>
+
+    <main class="flex-grow-1">
       <%= yield %>
     </main>
-    
-    <footer class="border-top bg-body-tertiary">
-      <p class="text-body-secondary">
+
+    <footer class="border-top bg-body-tertiary w-100 text-center py-2">
+      <p class="text-body-secondary mb-0">
         <small>&copy; 2027 Simple_Research</small>
       </p>
     </footer>
-    
+
   </body>
 </html>

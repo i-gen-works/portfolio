@@ -1,4 +1,4 @@
-<h1 class="page-title">登録ユーザー</h1>
+<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">登録ユーザー</h1>
 
 <div class="container mb-5">
   <%# グループ管理ボタン %>
@@ -25,7 +25,7 @@
             placeholder: "ユーザーコードを入力",
             aria: { label: "ユーザーコード" } %>
 
-        <%= f.submit "検索", class: "btn btn-secondary" %>
+        <%= f.submit "検索", class: "btn btn-outline-success" %>
       </div>
     <% end %>
 
@@ -64,7 +64,13 @@
                 </td>
 
                 <td class="text-nowrap">
-                  <% if @user_contacts.any? { |user_contact| user_contact.contact_id == @user.id } %>
+                  <% if @user.id == current_user.id %>
+                    <span class="text-secondary small">
+                      <i class="bi bi-person me-1" aria-hidden="true"></i>
+                      自分自身
+                    </span>
+
+                  <% elsif @user_contacts.any? { |user_contact| user_contact.contact_id == @user.id } %>
                     <span class="text-success small">
                       <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
                       登録済

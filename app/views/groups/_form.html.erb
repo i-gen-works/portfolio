@@ -48,7 +48,7 @@
     <div class="d-flex justify-content-center mt-4">
       <%= button_tag type: "submit",
           class: "btn btn-success px-4" do %>
-        <i class="bi <%= group.persisted? ? "bi-pencil-square" : "bi-plus-lg" %> me-2"
+        <i class="bi <%= group.persisted? ? "bi-floppy" : "bi-plus-circle" %> me-2"
             aria-hidden="true"></i>
         <%= group.persisted? ? "グループを更新する" : "グループを作成する" %>
       <% end %>

@@ -1,4 +1,4 @@
-<h1 class="page-title">マイページ変更</h1>
+<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">マイページ変更</h1>
 
 <div class="user-mypage mb-5">
   <%# エラーメッセージの表示%>
@@ -45,9 +45,24 @@
       <%= f.label :email, "メールアドレス" %>
     </div>
 
+    <div class="form-floating mt-4">
+      <%= f.password_field :current_password,
+          class: "form-control",
+          autocomplete: "current-password",
+          placeholder: "現在のパスワードを入力",
+          required: true,
+          value: nil %>
+
+      <%= f.label :current_password, "現在のパスワード" %>
+    </div>
+
+    <p class="text-secondary small mt-2">
+      ※ 登録情報を変更するには、現在のパスワードの入力が必要です。
+    </p>
+
     <div class="mt-5 flex-column flex-md-row gap-3 user-mypage-btns">
-      <%= f.button type: "submit", class: "btn btn-warning" do %>
-        <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>
+      <%= f.button type: "submit", class: "btn btn-success" do %>
+        <i class="bi bi-floppy me-2" aria-hidden="true"></i>
         変更する
       <% end %>
       <%= link_to user_path(@user), class: "btn btn-outline-secondary" do %>

@@ -1,11 +1,23 @@
-<h1 class="page-title">リサーチ一覧</h1>
+<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">リサーチ一覧</h1>
 
-<%# 表示条件と検索機能 %>
-<%= render "index_display_terms" %>
+<div class="container">
+  <%# 表示条件と検索機能 %>
+  <%= render "index_controls",
+      role: @role,
+      filter: @filter,
+      sort: @sort %>
 
-<%# リサーチ一覧の表示 %>
-<%= render "index_display_researches" %>
+  <%# リサーチ一覧の表示 %>
+  <%= render "index_researches",
+      researches: @researches,
+      research_recipients: @research_recipients,
+      favorite_research_ids: @favorite_research_ids,
+      new_arrival_research_ids: @new_arrival_research_ids,
+      role: @role,
+      filter: @filter,
+      sort: @sort %>
 
-<div class="d-flex justify-content-center mt-5 mb-5">
-  <%= paginate @researches, theme: "bootstrap-5" %>
+  <div class="d-flex justify-content-center mt-5 mb-5">
+    <%= paginate @researches, theme: "bootstrap-5" %>
+  </div>
 </div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_093014) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_082341) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -55,7 +55,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_093014) do
     t.datetime "updated_at", null: false
     t.index ["research_id"], name: "index_favorites_on_research_id"
     t.index ["user_id", "research_id"], name: "index_favorites_on_user_id_and_research_id", unique: true
-    t.index ["user_id"], name: "index_favorites_on_user_id"
   end
 
   create_table "group_members", force: :cascade do |t|
@@ -84,7 +83,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_093014) do
     t.datetime "confirmed_at"
     t.index ["research_id"], name: "index_research_recipients_on_research_id"
     t.index ["user_id", "research_id"], name: "index_research_recipients_on_user_id_and_research_id", unique: true
-    t.index ["user_id"], name: "index_research_recipients_on_user_id"
+    t.check_constraint "rr_status IN (0, 1)", name: "research_recipients_valid_rr_status"
   end
 
   create_table "researches", force: :cascade do |t|
@@ -97,6 +96,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_093014) do
     t.datetime "updated_at", null: false
     t.datetime "sent_at"
     t.index ["user_id"], name: "index_researches_on_user_id"
+    t.check_constraint "r_status = 3 OR (body IS NOT NULL AND deadline IS NOT NULL AND sent_at IS NOT NULL)", name: "researches_required_fields_when_sent"
+    t.check_constraint "r_status IN (0, 2, 3)", name: "researches_valid_r_status"
   end
 
   create_table "user_contacts", force: :cascade do |t|
@@ -106,6 +107,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_093014) do
     t.datetime "updated_at", null: false
     t.index ["contact_id"], name: "index_user_contacts_on_contact_id"
     t.index ["user_id", "contact_id"], name: "index_user_contacts_on_user_id_and_contact_id", unique: true
+    t.check_constraint "user_id <> contact_id", name: "user_contacts_prevent_self_contact"
   end
 
   create_table "users", force: :cascade do |t|

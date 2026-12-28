@@ -1,0 +1,16 @@
+<div class="d-flex justify-content-end align-items-center flex-wrap gap-2 my-4">
+  <%= button_to confirm_research_research_recipient_path(research, research_recipient),
+      method: :patch,
+      form: {
+        data: { turbo_confirm: "本当に依頼者に通知してよろしいですか？" }
+      },
+      class: "btn btn-outline-success",
+      disabled:
+        research_recipient.confirmed_at.present? ||
+        research_recipient.answered? ||
+        research.completed? do %>
+
+    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+    依頼者へ確認通知
+  <% end %>
+</div>
