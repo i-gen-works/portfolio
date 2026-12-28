@@ -152,7 +152,7 @@ class GroupsController < ApplicationController
 
   # ストロングパラメーター
   def group_params
-    params.require(:group).permit(:name)
+    params.expect(group: [ :name ])
   end
 
   # 操作対象グループの取得

@@ -69,7 +69,7 @@ class AnswersController < ApplicationController
 
   # ストロングパラメーター
   def answer_params
-    params.require(:answer).permit(:content, files: [])
+    params.expect(answer: [ :content, files: [] ])
   end
 
   # 回答者情報の取得

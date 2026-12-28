@@ -45,6 +45,21 @@
       <%= f.label :email, "メールアドレス" %>
     </div>
 
+    <div class="form-floating mt-4">
+      <%= f.password_field :current_password,
+          class: "form-control",
+          autocomplete: "current-password",
+          placeholder: "現在のパスワードを入力",
+          required: true,
+          value: nil %>
+
+      <%= f.label :current_password, "現在のパスワード" %>
+    </div>
+
+    <p class="text-secondary small mt-2">
+      ※ 登録情報を変更するには、現在のパスワードの入力が必要です。
+    </p>
+
     <div class="mt-5 flex-column flex-md-row gap-3 user-mypage-btns">
       <%= f.button type: "submit", class: "btn btn-success" do %>
         <i class="bi bi-floppy me-2" aria-hidden="true"></i>

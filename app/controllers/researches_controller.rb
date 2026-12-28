@@ -395,7 +395,7 @@ class ResearchesController < ApplicationController
 
   # ストロングパラーメーター
   def research_params
-    params.require(:research).permit(:title, :body, :deadline, files: [])
+    params.expect(research: [ :title, :body, :deadline, files: [] ])
   end
 
   # 新規作成フォームの表示に必要な変数を設定
