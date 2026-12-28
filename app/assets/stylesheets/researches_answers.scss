@@ -36,21 +36,6 @@
   }
 }
 
-// 回答（回答画面）
-#answer {
-  height: 150px;
-  width: 80%;
-  margin-right: auto;
-  margin-left: auto;
-}
-.answer-submit {
-  width: 80%;
-  margin-right: 10%;
-  margin-left: 10%;
-  font-size: 20px;
-  letter-spacing: 3px;
-}
-
 // 新規作成・編集画面
 // 全体構成
 .research-form-panel {
@@ -96,13 +81,6 @@
   }
 }
 
-// 回答者設定
-.respondent-list {
-  max-height: 100px;
-  overflow-y: auto;
-  padding: 10px;
-}
-
 // 回答者設定・ユーザー一覧
 .recipient-panel {
   border: 1px solid #dee2e6;
@@ -141,4 +119,10 @@
 .recipient-user-info {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+// 回答（回答画面）
+.form-floating > .answer-content {
+  height: 150px;
+  resize: vertical;
 }

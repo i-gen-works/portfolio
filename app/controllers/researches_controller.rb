@@ -23,7 +23,7 @@ class ResearchesController < ApplicationController
 
     @research = current_user.researches.new(research_params)
 
-    # "r_status"の処理
+    # リサーチステータスの処理
     if params[:draft].present?
       @research.r_status = :draft
     else # 送信の場合の処理
@@ -59,6 +59,7 @@ class ResearchesController < ApplicationController
         end
       end
 
+      # "notice"の処理
       if @research.draft?
         redirect_to researches_path,
         notice: "リサーチの下書きを保存しました",
@@ -83,17 +84,20 @@ class ResearchesController < ApplicationController
 
   def index
     # タブ、フィルター、ソートの表示設定
+    # 初期値：「マイリサーチ」タブ
     @role = %w[requester respondent draft favorite].include?(params[:role]) ?
-            params[:role] : "requester" # 初期値：「マイリサーチ」タブ
+            params[:role] : "requester"
+    # 初期値：「すべてのリサーチ」を表示
     @filter = %w[all unfinished completed].include?(params[:filter]) ?
-              params[:filter] : "all" # 初期値：「すべてのリサーチ」を表示
+              params[:filter] : "all"
+    # 初期値：「作成日が遅い順」に並ぶ
     @sort = %w[created_asc created_desc deadline_asc deadline_desc].include?(params[:sort]) ?
-            params[:sort] : "created_desc" # 初期値：「作成日が遅い順」に並ぶ
+            params[:sort] : "created_desc"
 
     # 「マイリサーチ」、「下書き以外の回答依頼をされているリサーチ」を"@researches"に格納
-    @researches = Research.where(id: current_user.researches.select(:id)) # 「マイリサーチ」の取得
+    @researches = Research.where(id: current_user.researches.select(:id))
                           .or(
-                            Research.where(id: current_user.received_researches.select(:id)) # 「回答依頼をされているリサーチ」の取得
+                            Research.where(id: current_user.received_researches.select(:id))
                                     .where.not(r_status: :draft)
                           )
                           .includes(:user)
@@ -112,17 +116,21 @@ class ResearchesController < ApplicationController
 
     # タブの表示条件
     case @role
-    when "requester" # マイリサーチ（下書き以外）
+    # マイリサーチ（下書き以外）
+    when "requester"
       @researches = @researches.where(user_id: current_user.id)
                                .where.not(r_status: :draft)
 
-    when "respondent" # 下書き以外の回答依頼をされているリサーチ
+    # 下書き以外の回答依頼をされているリサーチ
+    when "respondent"
       @researches = @researches.where(id: current_user.received_researches.select(:id))
                                .where.not(r_status: :draft)
 
-    when "draft" # 自分が作成した下書き
+    # 自分が作成した下書き
+    when "draft"
       @researches = @researches.where(user_id: current_user.id, r_status: :draft)
 
+    # お気に入りのリサーチ
     when "favorite"
       @researches = @researches.where(
         id: current_user.favorites.select(:research_id)
@@ -131,25 +139,31 @@ class ResearchesController < ApplicationController
 
     # フィルターの表示条件
     case @filter
-    when "unfinished" # 未了のリサーチ
+    # 未了のリサーチ
+    when "unfinished"
       @researches = @researches.where.not(r_status: :completed)
 
-    when "completed" # 完了のリサーチ
+    # 完了のリサーチ
+    when "completed"
       @researches = @researches.where(r_status: :completed)
     end
 
     # ソートの表示条件
     case @sort
-    when "created_asc" # 作成日の早い順
+    # 作成日の早い順
+    when "created_asc"
       @researches = @researches.order(created_at: :asc)
 
-    when "created_desc" # 作成日の遅い順
+    # 作成日の遅い順
+    when "created_desc"
       @researches = @researches.order(created_at: :desc)
 
-    when "deadline_asc" # 回答期限の早い順
+    # 回答期限の早い順
+    when "deadline_asc"
       @researches = @researches.order(deadline: :asc)
 
-    when "deadline_desc" # 回答期限の遅い順
+    # 回答期限の遅い順
+    when "deadline_desc"
       @researches = @researches.order(deadline: :desc)
     end
 
@@ -183,8 +197,10 @@ class ResearchesController < ApplicationController
       @research_recipients = @research.research_recipients
                                       .includes(:user, answer: { files_attachments: :blob })
 
-      @recipient_count = @research_recipients.length # 回答者のカウント
-      @answered_count = @research_recipients.count(&:answered?) # 回答者のうち回答済をカウント
+      # 回答者のカウント
+      @recipient_count = @research_recipients.length
+      # 回答者のうち回答済をカウント
+      @answered_count = @research_recipients.count(&:answered?)
 
       # 添付ファイルの確認
       @has_answer_files = @research_recipients.any? do |recipient|
@@ -196,8 +212,10 @@ class ResearchesController < ApplicationController
                                      .includes(answer: { files_attachments: :blob })
                                      .find_by(user_id: current_user.id)
 
-      @recipient_count = @research.research_recipients.count # 回答者のカウント
-      @answered_count = @research.research_recipients.answered.count # 回答者のうち回答済をカウント
+      # 回答者のカウント
+      @recipient_count = @research.research_recipients.count
+      # 回答者のうち回答済をカウント
+      @answered_count = @research.research_recipients.answered.count
     end
 
     @favorited = current_user.favorites.exists?(
@@ -205,7 +223,8 @@ class ResearchesController < ApplicationController
     )
 
     # 回答率の計算
-    @answer_rate = if @recipient_count.zero? # 0除算の除外の場合、0%とする
+    # 0除算の除外の場合、0%とする
+    @answer_rate = if @recipient_count.zero?
       0
     else
       (@answered_count.to_f / @recipient_count * 100).round
@@ -226,7 +245,9 @@ class ResearchesController < ApplicationController
     # 編集データのDBへの保存前準備
     permitted_params = research_params
     attributes = permitted_params.except(:files)
-    new_files = Array(permitted_params[:files]).reject(&:blank?) # 新規添付ファイルの格納
+
+    # 新規添付ファイルの格納
+    new_files = Array(permitted_params[:files]).reject(&:blank?)
 
     @reselect_files = new_files.present?
 
@@ -262,7 +283,8 @@ class ResearchesController < ApplicationController
 
     # 送信時は回答者を必須とする
     if !@research.draft? && @user_ids.empty?
-      # "r_status"と"sent_at"を変更前に戻す
+
+      # リサーチステータスと送信日時を変更前に戻す
       @research.r_status = original_status
       @research.sent_at = original_sent_at
 
@@ -371,6 +393,7 @@ class ResearchesController < ApplicationController
 
   private
 
+  # ストロングパラーメーター
   def research_params
     params.require(:research).permit(:title, :body, :deadline, files: [])
   end
@@ -411,6 +434,7 @@ class ResearchesController < ApplicationController
     if @research.draft? && @research.user_id != current_user.id
       raise ActiveRecord::RecordNotFound
     end
+
     # 該当リサーチの依頼者・回答者以外のアクセスを拒否
     unless @research.user_id == current_user.id ||
       @research.research_recipients.exists?(user_id: current_user.id)

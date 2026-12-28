@@ -1,69 +1,78 @@
 <h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">回答フォーム</h1>
 
-<%# エラーメッセージの表示%>
-  <% if @answer.errors.any? %>
-    <div class="alert alert-danger" role="alert">
-      <ul>
-        <% @answer.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
+<div class="container mb-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-8">
+      <%# エラーメッセージの表示%>
+        <% if @answer.errors.any? %>
+          <div class="alert alert-danger" role="alert">
+            <ul>
+              <% @answer.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
         <% end %>
-      </ul>
-    </div>
-  <% end %>
 
-  <%# 添付ファイルの再選択案内%>
-  <% if @reselect_files %>
-    <div class="alert alert-warning">
-      添付ファイルを再選択してください
-    </div>
-  <% end %>
+        <%# 添付ファイルの再選択案内%>
+        <% if @reselect_files %>
+          <div class="alert alert-warning">
+            添付ファイルを再選択してください
+          </div>
+        <% end %>
 
-<%# 回答フォーム %>
-<%= form_with model: @answer,
-    url: research_research_recipient_answer_path(@research_recipient.research, @research_recipient),
-    local: true,
-    multipart: true do |f| 
-%>
+      <%# 回答フォーム %>
+      <%= form_with model: @answer,
+          url: research_research_recipient_answer_path(@research_recipient.research, @research_recipient),
+          local: true,
+          multipart: true do |f| 
+      %>
 
-  <%# 回答本文 %>
-  <div class="form-floating mt-4">
-    <%= f.text_area :content,
-      class: "form-control answer-content",
-      id: "answer-content",
-      placeholder: "回答を入力（100文字以内）"
-    %>
-    <%= f.label :content, "回答（100文字以内）", for: "answer-content" %>
-  </div>
-
-  <%# ファイルの添付 %>
-  <div class="attached-area mt-1">
-    <%= f.label :files, "・ファイルを添付", class: "mt-4 text-muted", for: "answer-files" %>
-    <div data-controller="file-upload">
-      <div class="file-drop-area mt-1" 
-          data-action="
-          dragover->file-upload#dragOver
-          dragleave->file-upload#dragLeave
-          drop->file-upload#drop"
-      >
-        <i class="bi bi-file-earmark-arrow-up fs-1" aria-hidden="true"></i>
-        <p>ファイルをドラッグ＆ドロップ</p>
-        <p class="text-muted small">または</p>
-        <div class="new-file-field mt-4 mb-4">
-          <%= f.file_field :files,
-              class: "d-none",
-              multiple: true,
-              id: "answer-files",
-              data: { action: "change->file-upload#select" } %>
-          <label for="answer-files" class="btn btn-outline-secondary">
-            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-            ファイルを選択
-          </label> 
+        <%# 回答本文 %>
+        <div class="form-floating mt-4">
+          <%= f.text_area :content,
+            class: "form-control answer-content",
+            id: "answer-content",
+            placeholder: "回答を入力（100文字以内）"
+          %>
+          <%= f.label :content, "回答（100文字以内）", for: "answer-content" %>
         </div>
-      </div>
-      <div class="mt-2" data-file-upload-target="fileList"></div>
+
+        <%# ファイルの添付 %>
+        <div class="attached-area mt-1">
+          <%= f.label :files, "ファイルを添付", class: "mt-4 text-secondary", for: "answer-files" %>
+          <div data-controller="file-upload">
+            <div class="file-drop-area mt-1" 
+                data-action="
+                dragover->file-upload#dragOver
+                dragleave->file-upload#dragLeave
+                drop->file-upload#drop"
+            >
+              <i class="bi bi-file-earmark-arrow-up fs-1" aria-hidden="true"></i>
+              <p>ファイルをドラッグ＆ドロップ</p>
+              <p class="text-secondary small">または</p>
+              <div class="new-file-field mt-4 mb-4">
+                <%= f.file_field :files,
+                    class: "d-none",
+                    multiple: true,
+                    id: "answer-files",
+                    data: { action: "change->file-upload#select" } %>
+                <label for="answer-files" class="btn btn-outline-secondary">
+                  <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                  ファイルを選択
+                </label> 
+              </div>
+            </div>
+            <div class="mt-2" data-file-upload-target="fileList"></div>
+          </div>
+        </div>
+
+        <%# 回答ボタン %>
+        <%= f.button type: "submit", class: "btn btn-success mt-4 fw-bold w-100" do %>
+        <i class="bi bi-chat-square-text me-2" aria-hidden="true"></i>
+        回答する
+      <% end %>
+      <% end %>
     </div>
   </div>
-
-  <%# 回答ボタン %>
-  <%= f.submit "回答する", class: "btn btn-success mt-4 fw-bold answer-submit" %>
-<% end %>
+</div>

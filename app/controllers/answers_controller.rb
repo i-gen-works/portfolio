@@ -67,7 +67,11 @@ class AnswersController < ApplicationController
 
   private
 
-  # before_actionのメソッド
+  # ストロングパラメーター
+  def answer_params
+    params.require(:answer).permit(:content, files: [])
+  end
+
   # 回答者情報の取得
   def set_research_recipient
     unless valid_id?(params[:research_id]) && valid_id?(params[:research_recipient_id])
@@ -103,9 +107,5 @@ class AnswersController < ApplicationController
         alert: "既に回答済み、または回答が登録されています。",
         status: :see_other
     end
-  end
-
-  def answer_params
-    params.require(:answer).permit(:content, files: [])
   end
 end
