@@ -1,20 +1,22 @@
 <div class="mt-5 mb-5 sign-page">
   <div class="border shadow sign-card">
-    <%= form_with model: @user, url: user_registration_path, id: 'new_user', class: 'new_user', local: true do |f| %>
-      <h1 class="fs-4 text-center">新規登録</h1>
 
-      <% if @user.errors.any? %>
-        <div class="alert alert-danger" role="alert">
-          <ul class="mb-0">
-            <% @user.errors.full_messages.each do |message| %>
-              <li><%= message %></li>
-            <% end %>
-          </ul>
-        </div>
-      <% end %>
-      
+    <h1 class="fs-4 text-center">新規登録</h1>
+
+    <hr class="my-3">
+
+    <%= form_with model: @user,
+        url: user_registration_path,
+        local: true do |f| %>
+
+      <%# エラーメッセージの表示 %>
+      <%= render "devise/shared/error_messages", user: @user %>
+
+      <%# ユーザー名の入力 %>
       <div class="mt-3">
-        <%= f.label :name, class: "form-label" %>
+        <%= f.label :name,
+            class: "form-label" %>
+
         <%= f.text_field :name,
             class: "form-control",
             autocomplete: "name",
@@ -23,8 +25,11 @@
             placeholder: "シンプル 太郎" %>
       </div>
 
+      <%# ユーザーコードの入力 %>
       <div class="mt-3">
-        <%= f.label :user_code, class: "form-label" %>
+        <%= f.label :user_code,
+            class: "form-label" %>
+
         <%= f.text_field :user_code,
             class: "form-control",
             minlength: 4,
@@ -33,48 +38,70 @@
             aria: { describedby: "user-code-help" } %>
 
         <div id="user-code-help" class="form-text">
-          <ul class="mb-0">
+
+          <ul class="mb-0 small">
             <li>文字数は4〜20文字で入力してください。</li>
             <li>半角英数字で入力してください。</li>
             <li>登録後は変更できませんので、ご注意ください。</li>
           </ul>
+
         </div>
       </div>
 
+      <%# メールアドレスの入力 %>
       <div class="mt-3">
-        <%= f.label :email, class: "form-label" %>
+        <%= f.label :email,
+            class: "form-label" %>
+
         <%= f.email_field :email,
             class: "form-control",
             autocomplete: "email",
-            placeholder: "example@example.com" %>
+            placeholder: "simple@example.com" %>
       </div>
 
+      <%# パスワードの入力 %>
       <div class="mt-3">
-        <%= f.label :password, class: "form-label" %>
-        
-        <% if @minimum_password_length %>
-          <div class="form-text">
-            <%= @minimum_password_length %>文字以上で入力してください。
-          </div>
-        <% end %>
-        
+        <%= f.label :password,
+            class: "form-label" %>
+
         <%= f.password_field :password,
             class: "form-control",
-            autocomplete: "new-password" %>
+            autocomplete: "new-password",
+            aria: { describedby: "password-help" } %>
+
+        <%# パスワードの文字数確認 %>
+        <% if @minimum_password_length %>
+
+          <div id="password-help" class="form-text">
+            <ul class="mb-0 small">
+              <li>
+                <%= @minimum_password_length %>文字以上で入力してください。
+              </li>
+            </ul>
+          </div>
+
+        <% end %>
       </div>
 
+      <%# パスワード（確認用）の入力 %>
       <div class="mt-3">
-        <%= f.label :password_confirmation, class: "form-label" %>
+        <%= f.label :password_confirmation,
+            class: "form-label" %>
+
         <%= f.password_field :password_confirmation,
             class: "form-control",
             autocomplete: "new-password" %>
       </div>
 
+      <%# 新規登録ボタン %>
       <div class="mt-3">
-        <%= f.submit "新規登録", class:"btn btn-primary w-100" %>
+        <%= f.submit "新規登録",
+            class:"btn btn-primary w-100" %>
       </div>
+
     <% end %>
-    
+
+    <%# ログイン画面への誘導 %>
     <hr class="my-4">
 
     <p class="text-secondary text-center">
@@ -82,14 +109,17 @@
     </p>
 
     <%= link_to "ログイン",
-        new_session_path(resource_name),
+        new_session_path(:user),
         class: "btn btn-outline-success w-100" %>
-        
+
+    <%# トップページへのリンク %>
     <div class="mt-4 text-center">
-      <%= link_to root_path, class: "text-secondary text-decoration-none" do %>
+      <%= link_to root_path,
+          class: "text-secondary text-decoration-none" do %>
         <i class="bi bi-chevron-left" aria-hidden="true"></i>
         トップページに戻る
       <% end %>
-    </div> 
+    </div>
+
   </div>
 </div>

@@ -9,8 +9,10 @@ class ApplicationController < ActionController::Base
 
   protected
 
+  # ストロングパラメーター
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up, keys: [ :name, :user_code ])
+    devise_parameter_sanitizer.permit(:account_update, keys: [ :name ])
   end
 
   # ログイン後はリサーチ一覧ページへ遷移
