@@ -1,0 +1,71 @@
+<div class="mt-4">
+  <p class="text-secondary text-center">官公庁・企業の調査業務ご担当者様へ</p>
+  <h2 class="text-center">こんな悩みはありませんか?</h2>
+
+  <%# お悩み %>
+  <div class="row row-cols-1 row-cols-md-3 g-4 mt-4 mb-5">
+
+    <%# お悩み① %>
+    <div class="col">
+      <div class="card h-100">
+
+        <%# 上側：イメージイラスト %>
+        <%= image_tag "email-overload.png",
+            class: "card-img-top w-100 p-2 object-fit-contain",
+            alt: "イラスト1",
+            loading: "lazy" %>
+
+        <%# 下側：文章 %>
+        <div class="card-body">
+          <h5 class="card-title fs-5 text-center">お悩み①</h5>
+          <p class="card-text">
+            大量の受信メールに回答が埋もれ、必要な調査関連の返信を探し出すのが大変...
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <%# お悩み② %>
+    <div class="col">
+      <div class="card h-100">
+
+        <%# 上側：イメージイラスト %>
+        <%= image_tag "missed-request.png",
+            class: "card-img-top w-100 p-2 object-fit-contain",
+            alt: "イラスト2",
+            loading: "lazy" %>
+
+        <%# 下側：文章 %>
+        <div class="card-body">
+          <h5 class="card-title fs-5 text-center">お悩み②</h5>
+          <p class="card-text">
+            回答者が依頼メールを見落とし、電話での督促に追われてしまう...
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <%# お悩み③ %>
+    <div class="col">
+      <div class="card h-100">
+
+        <%# 上側：イメージイラスト %>
+        <%= image_tag "complex-application.png",
+            class: "card-img-top w-100 p-2 object-fit-contain",
+            alt: "イラスト3",
+            loading: "lazy" %>
+
+        <%# 下側：文章 %>
+        <div class="card-body">
+          <h5 class="card-title fs-5 text-center">お悩み③</h5>
+          <p class="card-text">
+            便利そうなアプリを導入したものの、機能が多すぎて操作を覚えるのに時間が掛かってしまう...
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

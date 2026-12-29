@@ -1,0 +1,18 @@
+<div class="mt-5">
+  <h2 class="d-flex justify-content-center fw-bold">
+    Simple_Researchは、これらのお悩みをまとめて解決します!
+  </h2>
+</div>
+
+<%# カルーセルの表示 %>
+<div id="featureCarousel"
+      class="carousel slide carousel-fade border mt-5 rounded-3 p-3"
+      data-bs-ride="carousel"
+      data-bs-interval="10000">
+
+  <%# スクリーンショット等の表示 %>
+  <%= render "features_carousel" %>
+</div>
+
+<%# 拡大モーダル機能 %>
+<%= render "features_zoom" %>

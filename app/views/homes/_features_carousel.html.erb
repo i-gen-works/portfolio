@@ -1,0 +1,195 @@
+<div class="carousel-inner mt-3">
+
+  <%# 特徴その１ %>
+  <div class="carousel-item active">
+    <div class="text-center">
+
+      <h2 class="fs-5 text-success fw-bold mb-4">
+        特徴その1
+      </h2>
+
+      <p class="fs-4 fw-bold mb-4">
+        一覧画面で一元管理
+      </p>
+
+      <div class="row align-items-center g-4">
+
+        <%# 左側：画像 %>
+        <div class="col-12 col-lg-7">
+          <button type="button"
+                  class="btn p-0 border-0 w-100"
+                  data-bs-toggle="modal"
+                  data-bs-target="#indexModal">
+
+            <%= image_tag "index.png",
+                class: "d-block w-100 border rounded-3 shadow",
+                alt: "一覧画面" %>
+
+            <span class="d-block small text-secondary mt-2">
+              <i class="bi bi-zoom-in me-1" aria-hidden="true"></i>
+              クリックして拡大
+            </span>
+          </button>
+        </div>
+
+        <%# 右側：説明文 %>
+        <div class="col-12 col-lg-5 text-start fw-bold fs-5">
+          <p class="d-flex align-items-start mb-4">
+            <i class="bi bi-check-circle-fill text-success me-3"
+                aria-hidden="true"></i>
+            <span>
+              1調査1フォームで、リサーチ案件を一覧表示
+            </span>
+          </p>
+
+          <p class="d-flex align-items-start mb-4">
+            <i class="bi bi-check-circle-fill text-success me-3"
+                aria-hidden="true"></i>
+            <span>
+              大量のメールから探し出す手間を削減
+            </span>
+          </p>
+
+          <p class="d-flex align-items-start mb-4">
+            <i class="bi bi-check-circle-fill text-success me-3"
+                aria-hidden="true"></i>
+            <span>
+              回答者による依頼の見落としを軽減!
+            </span>
+          </p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# 特徴その2 %>
+  <div class="carousel-item">
+    <div class="text-center">
+
+      <h2 class="fs-5 text-success fw-bold mb-4">
+        特徴その2
+      </h2>
+
+      <p class="fs-4 fw-bold mb-4">
+        シンプルな操作でリサーチを簡単作成
+      </p>
+
+      <div class="row align-items-center g-4">
+
+        <%# 左側：画像 %>
+        <div class="col-12 col-lg-7">
+          <button type="button"
+                  class="btn p-0 border-0 w-100"
+                  data-bs-toggle="modal"
+                  data-bs-target="#newModal">
+
+            <%= image_tag "new.png",
+                class: "d-block w-100 border rounded-3 shadow",
+                alt: "新規作成画面" %>
+
+            <span class="d-block small text-secondary mt-2">
+              <i class="bi bi-zoom-in me-1" aria-hidden="true"></i>
+              クリックして拡大
+            </span>
+          </button>
+        </div>
+
+        <%# 右側：説明文 %>
+        <div class="col-12 col-lg-5 text-start fw-bold fs-5">
+          <p class="d-flex align-items-start mb-4">
+            <i class="bi bi-check-circle-fill text-success me-3"
+                aria-hidden="true"></i>
+            <span>
+              シンプルでわかりやすい入力フォーム
+            </span>
+          </p>
+
+          <p class="d-flex align-items-start mb-4">
+            <i class="bi bi-check-circle-fill text-success me-3"
+                aria-hidden="true"></i>
+            <span>
+              直感的な操作で、今日から誰でも簡単に依頼作成
+            </span>
+          </p>
+
+          <p class="d-flex align-items-start mb-4">
+            <i class="bi bi-check-circle-fill text-success me-3"
+                aria-hidden="true"></i>
+            <span>
+              複雑な操作や設定は不要!
+            </span>
+          </p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# 特徴その3 %>
+  <div class="carousel-item">
+    <div class="text-center">
+
+      <h2 class="fs-5 text-success fw-bold mb-4">
+        特徴その3
+      </h2>
+
+      <p class="fs-4 fw-bold mb-4">
+        回答を1件ずつ確認する手間を軽減
+      </p>
+
+      <div class="row align-items-center g-4">
+
+        <%# 左側：画像 %>
+        <div class="col-12 col-lg-7">
+          <button type="button"
+                  class="btn p-0 border-0 w-100"
+                  data-bs-toggle="modal"
+                  data-bs-target="#showModal">
+
+            <%= image_tag "show.png",
+                class: "d-block w-100 border rounded-3 shadow",
+                alt: "詳細画面" %>
+
+            <span class="d-block small text-secondary mt-2">
+              <i class="bi bi-zoom-in me-1" aria-hidden="true"></i>
+              クリックして拡大
+            </span>
+          </button>
+        </div>
+
+        <%# 右側：説明文 %>
+        <div class="col-12 col-lg-5 text-start fw-bold fs-5">
+          <p class="d-flex align-items-start mb-4">
+            <i class="bi bi-check-circle-fill text-success me-3"
+                aria-hidden="true"></i>
+            <span>
+              すべての回答内容をひと目で確認
+            </span>
+          </p>
+
+          <p class="d-flex align-items-start mb-4">
+            <i class="bi bi-check-circle-fill text-success me-3"
+                aria-hidden="true"></i>
+            <span>
+              回答情報はCSV、添付ファイルはZIPファイルで一括回収
+            </span>
+          </p>
+
+          <p class="d-flex align-items-start mb-4">
+            <i class="bi bi-check-circle-fill text-success me-3"
+                aria-hidden="true"></i>
+            <span>
+              回答の取りまとめに費やす時間を削減!
+            </span>
+          </p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<%# スライド切替ボタン %>
+<%= render "features_carousel_actions" %>
