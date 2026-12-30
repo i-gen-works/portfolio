@@ -40,7 +40,7 @@ class ResearchRecipient < ApplicationRecord
   around_destroy :allow_answer_destruction, prepend: true
 
   # 新着通知の有効期間
-  NOTIFICATION_PERIOD = 3.days
+  NOTIFICATION_PERIOD = 7.days
 
   # 新着通知の対象となる回答者情報を抽出
   scope :new_arrivals, -> {
@@ -48,6 +48,10 @@ class ResearchRecipient < ApplicationRecord
 
     # researchesテーブルとの結合
     joins(:research)
+      # 回答者から依頼者への確認通知が未送付のリサーチ
+      .where(
+        research_recipients: { confirmed_at: nil }
+      )
       # 下書き・完了済みのリサーチを除外
       .where.not(
         researches: { r_status: [ :draft, :completed ] }
