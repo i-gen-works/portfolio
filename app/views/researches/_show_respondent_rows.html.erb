@@ -1,21 +1,29 @@
+<%# 回答状況 %>
 <tr>
   <th scope="row">回答状況</th>
   <td>
     <span class="<%= class_names(
       "border rounded-pill p-1",
-      "border-danger text-danger": research_recipient.unanswered?,
-      "border-primary text-primary": research_recipient.answered?
+      "border-danger text-danger":
+        research_recipient.unanswered?,
+      "border-primary text-primary":
+        research_recipient.answered?
     ) %>">
+
       <%= research_recipient.rr_status_japanese %>
+
     </span>
   </td>
 </tr>
 
+<%# 回答率 %>
 <tr>
   <th scope="row">現在の回答率</th>
   <td>
+
     <%# プログレスバーの表示 %>
     <%= render "researches/show_answer_rate",
         answer_rate: answer_rate %>
+
   </td>
 </tr>

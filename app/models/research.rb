@@ -87,6 +87,7 @@ class Research < ApplicationRecord
       "accepting" => [ "completed" ],
       "completed" => []
     }
+
     # 許可されていないステータスへの変更を禁止
     unless allowed_transitions.fetch(r_status_in_database, []).include?(r_status)
       errors.add(:r_status, "を変更できません")

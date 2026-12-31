@@ -1,24 +1,31 @@
+<%# 依頼者のユーザー名 %>
 <tr>
   <th scope="row">依頼者</th>
   <td><%= research.user.name %></td>
 </tr>
 
+<%# 依頼者のユーザーコード %>
 <tr>
   <th scope="row">ユーザーコード</th>
   <td><%= research.user.user_code %></td>
 </tr>
 
+<%# リサーチ本文 %>
 <tr>
   <th scope="row">本文</th>
   <td class="py-3 text-break">
-    <%= simple_format(research.body.presence || "未入力", class: "mb-0") %>
+    <%= simple_format(
+        research.body.presence ||"未入力",
+        class: "mb-0") %>
   </td>
 </tr>
 
+<%# 添付ファイル %>
 <tr>
   <th scope="row">添付ファイル</th>
   <td>
     <% if research.files.attached? %>
+
       <ul class="mb-0 ps-3 text-break">
         <% research.files.each do |file| %>
           <li>
@@ -27,12 +34,14 @@
           </li>
         <% end %>
       </ul>
+
     <% else %>
       添付ファイルなし
     <% end %>
   </td>
 </tr>
 
+<%# 依頼日時 %>
 <tr>
   <th scope="row">依頼日</th>
   <td>
@@ -40,6 +49,7 @@
   </td>
 </tr>
 
+<%# 回答期限 %>
 <tr>
   <th scope="row">回答期限</th>
   <td>
@@ -47,26 +57,34 @@
 
     <%# 回答期限を過ぎている場合「期限超過」と表示 %>
     <% if research.overdue? %>
+
       <span class="text-danger small text-nowrap ms-2">
         <i class="bi bi-clock me-1" aria-hidden="true"></i>
         期限超過
       </span>
+
       <div class="text-danger small mt-2">
         回答期限を過ぎていますが、引き続き回答できます。
       </div>
+
     <% end %>
   </td>
 </tr>
 
+<%# リサーチ状況 %>
 <tr>
   <th scope="row">リサーチ状況</th>
   <td>
     <span class="<%= class_names(
       "border rounded-pill p-1",
-      "border-primary text-primary": research.answerable? && !research.overdue?,
-      "border-warning text-warning-emphasis": research.overdue?,
-      "border-secondary text-secondary": research.completed? || research.draft?
+      "border-primary text-primary":
+        research.answerable? && !research.overdue?,
+      "border-warning text-warning-emphasis":
+        research.overdue?,
+      "border-secondary text-secondary":
+        research.answerable? || research.draft?
     ) %>">
+
       <%= research.r_status_japanese %>
     </span>
   </td>

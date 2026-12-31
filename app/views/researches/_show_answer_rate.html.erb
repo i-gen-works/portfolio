@@ -1,7 +1,9 @@
+<%# 回答率 %>
 <div class="text-end mb-1">
   <%= answer_rate %> %
 </div>
 
+<%# プログレスバー %>
 <div class="progress"
      role="progressbar"
      aria-label="回答率"
@@ -9,8 +11,10 @@
      aria-valuemin="0"
      aria-valuemax="100">
 
+  <%# 回答率が100%になったら、青から緑に色を切替 %>
   <div class=
-    "<%= class_names("progress-bar", "bg-success": answer_rate == 100) %>"
-    style="width: <%= answer_rate %>%">
+    "<%= class_names("progress-bar",
+        "bg-success": answer_rate == 100) %>"
+       style="width: <%= answer_rate %> %">
   </div>
 </div>
