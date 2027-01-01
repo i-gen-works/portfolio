@@ -1,4 +1,4 @@
-<%# 部分更新設定 %>
+<%# 回答者設定フォームのみ部分更新 %>
 <%= turbo_frame_tag "recipient_form" do %>
 
   <%# エラーメッセージ %>
@@ -40,7 +40,7 @@
     <% end %>
 
     <%# 検索結果の表示 %>
-    <% if recipient_error.blank? && (user.present? || params[:user_code].present?) %>
+    <% if recipient_error.blank? && params[:user_code].present? %>
       <div class="border rounded-3 overflow-hidden mt-3">
         
         <%# 見出し %>
@@ -116,7 +116,8 @@
           <div class="d-flex align-items-center gap-3 p-3
                       recipient-user-row">
             
-            <i class="bi bi-person fs-5 text-secondary" aria-hidden="true"></i>
+            <i class="bi bi-person fs-5 text-secondary"
+              aria-hidden="true"></i>
             
             <div class="recipient-user-info flex-grow-1">
               <span class="fw-bold">
@@ -127,7 +128,8 @@
             <%# 回答済の場合 %>
             <% if answered_user_ids.include?(user.id) %>
               <span class="text-secondary small text-nowrap">
-                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                <i class="bi bi-check-circle me-1"
+                  aria-hidden="true"></i>
                 回答済
             </span>
             

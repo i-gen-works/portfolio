@@ -15,11 +15,13 @@
   <% end %>
 
   <%# 追加ボタン %>
+  <%# 既にに追加済みの場合は無効化 %>
   <% if user_ids.include?(user.id.to_s) %>
     <button type="button"
       class="btn btn-sm btn-outline-secondary"
       disabled>
-      <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+      <i class="bi bi-check-circle me-1"
+        aria-hidden="true"></i>
       追加済み
     </button>
 
