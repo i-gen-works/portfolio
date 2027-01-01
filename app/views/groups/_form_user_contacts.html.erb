@@ -15,12 +15,13 @@
         登録ユーザー一覧
       </h6>
 
+      <%# 登録ユーザー数 %>
       <span class="small text-secondary">
         <%= user_contacts.size %>人
       </span>
     </div>
 
-    <%# 登録ユーザー一覧 %>
+    <%# 登録ユーザーがいる場合 %>
     <% if user_contacts.present? %>
       <div class="respondent-list">
 
@@ -40,24 +41,32 @@
                 class: "d-flex align-items-center gap-3 flex-grow-1" do %>
               <i class="bi bi-person fs-5 text-secondary"
                 aria-hidden="true"></i>
+              
+              <%# 登録ユーザー名 %>
               <div class="recipient-user-info">
                 <span class="fw-bold text-break">
                   <%= user_contact.contact.name %>
                 </span>
+
+                <%# 登録ユーザーのユーザーコード %>
                 <div class="small text-secondary text-break">
                   <%= user_contact.contact.user_code %>
                 </div>
+              
               </div>
             <% end %>
           </div>
         <% end %>
       </div>
+
+    <%# 登録ユーザーがいない場合 %>
     <% else %>
       <p class="small text-secondary text-center p-3 mb-0">
         登録ユーザーがいません。
       </p>
     <% end %>
   </div>
+
   <div class="form-text">
     メンバーを選択せずに作成することもできます。
   </div>

@@ -1,15 +1,20 @@
-<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">グループ一覧</h1>
+<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">
+  グループ一覧
+</h1>
 
 <div class="container mb-5">
 
-  <div class="d-flex justify-content-end align-items-center flex-wrap gap-2 mb-3">
+  <div class="d-flex justify-content-end
+    align-items-center flex-wrap gap-2 mb-3">
 
+    <%# 登録ユーザー一覧へ戻るボタン %>
     <%= link_to user_contacts_path,
         class: "btn btn-outline-secondary" do %>
       <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
       登録ユーザー一覧
     <% end %>
 
+    <%# グループ新規作成ボタン %>
     <%= link_to new_group_path,
         class: "btn btn-success" do %>
       <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
@@ -17,6 +22,7 @@
     <% end %>
   </div>
 
+  <%# グループ一覧 %>
   <%= render "index_groups" %>
 
 </div>
