@@ -59,4 +59,11 @@
       ログアウト
     <% end %>
   </div>
+
+  <%# アカウント削除ボタン %>
+  <div class="text-center">
+    <%= link_to "アカウントを削除する", user_registration_path,
+        data: { turbo_method: :delete, turbo_confirm: "本当に削除しますか？" } %>
+  </div>
+
 </div>
