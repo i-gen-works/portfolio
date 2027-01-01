@@ -1,34 +1,62 @@
-<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">アカウント情報</h1>
+<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">
+  アカウント情報
+</h1>
 
-<div class="table-responsive">
-  <table class="table table-bordered user-mypage">
-    <tbody>
-      <tr>
-        <th>ユーザー名</th>
-        <td><%= @user.name %></td>
-      </tr>
-      <tr>
-        <th>ユーザコード</th>
-        <td><%= @user.user_code %></td>
-      </tr>
-      <tr>
-        <th>メールアドレス</th>
-        <td><%= @user.email %></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+<div class="container mb-5">
 
-<div class="mt-4 mb-5 gap-3 flex-column flex-md-row user-mypage-btns">
-  <%= link_to edit_user_registration_path,
-      class: "btn btn-outline-success" do %>
-    <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>
-    アカウント情報を変更する
-  <% end %>
+  <%# リサーチ一覧に戻るボタン %>
+  <div class="text-end mb-4">
+    <%= link_to researches_path,
+        class: "btn btn-outline-secondary" do %>
+      <i class="bi bi-arrow-left me-2", aria-hidden="true"></i>
+      リサーチ一覧に戻る
+    <% end %>
+  </div>
 
-  <%= button_to destroy_user_session_path,
-      method: :delete, class: "btn btn-outline-danger" do %>
-    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
-    ログアウト
-  <% end %>
+  <%# アカウント情報テーブル %>
+  <div class="table-responsive">
+    <table class="table table-bordered user-mypage">
+      <tbody>
+
+        <%# ユーザー名 %>
+        <tr>
+          <th scope="row">ユーザー名</th>
+          <td><%= @user.name %></td>
+        </tr>
+
+        <%# ユーザコード %>
+        <tr>
+          <th scope="row">ユーザコード</th>
+          <td><%= @user.user_code %></td>
+        </tr>
+
+        <%# メールアドレス %>
+        <tr>
+          <th scope="row">メールアドレス</th>
+          <td><%= @user.email %></td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mt-4 mb-5 gap-3
+    flex-column flex-md-row user-mypage-btns">
+
+    <%# アカウント情報変更ボタン %>
+    <%= link_to edit_user_registration_path,
+        class: "btn btn-outline-success" do %>
+      <i class="bi bi-pencil-square me-2"
+        aria-hidden="true"></i>
+      アカウント情報を変更する
+    <% end %>
+
+    <%# ログアウトボタン %>
+    <%= button_to destroy_user_session_path,
+        method: :delete, class: "btn btn-outline-danger" do %>
+      <i class="bi bi-box-arrow-right me-2"
+        aria-hidden="true"></i>
+      ログアウト
+    <% end %>
+  </div>
 </div>
