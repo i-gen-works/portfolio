@@ -4,6 +4,14 @@
 
 <div class="container">
 
+  <%# リサーチ一覧に戻るボタン %>
+  <div class="text-end mb-4">
+    <%= link_to researches_path, class: "btn btn-outline-secondary" do%>
+      <i class="bi bi-arrow-left me-2", aria-hidden="true"></i>
+      一覧に戻る
+    <% end %>
+    </div>
+
   <%# リサーチ名 %>
   <h2 class="fs-4 fw-bold border-start
     border-primary border-4 ps-3 py-2 mb-4 text-break">
