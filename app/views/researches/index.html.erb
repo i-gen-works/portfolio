@@ -1,7 +1,10 @@
-<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">リサーチ一覧</h1>
+<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">
+  リサーチ一覧
+</h1>
 
 <div class="container">
-  <%# 表示条件と検索機能 %>
+
+  <%# 検索機能と表示条件 %>
   <%= render "index_controls",
       role: @role,
       filter: @filter,
@@ -17,7 +20,9 @@
       filter: @filter,
       sort: @sort %>
 
+  <%# ページネーション %>
   <div class="d-flex justify-content-center mt-5 mb-5">
     <%= paginate @researches, theme: "bootstrap-5" %>
   </div>
+
 </div>

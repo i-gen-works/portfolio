@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_082341) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_043951) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -46,6 +46,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_082341) do
     t.datetime "updated_at", null: false
     t.datetime "confirmed_at"
     t.index ["research_recipient_id"], name: "index_answers_on_research_recipient_id", unique: true
+    t.check_constraint "length(content) <= 100", name: "answers_content_length"
   end
 
   create_table "favorites", force: :cascade do |t|
@@ -72,6 +73,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_082341) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "name"], name: "index_groups_on_user_id_and_name", unique: true
+    t.check_constraint "length(name) <= 20", name: "groups_name_length"
   end
 
   create_table "research_recipients", force: :cascade do |t|
@@ -96,6 +98,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_082341) do
     t.datetime "updated_at", null: false
     t.datetime "sent_at"
     t.index ["user_id"], name: "index_researches_on_user_id"
+    t.check_constraint "length(body) <= 500", name: "researches_body_length"
+    t.check_constraint "length(title) <= 50", name: "researches_title_length"
     t.check_constraint "r_status = 3 OR (body IS NOT NULL AND deadline IS NOT NULL AND sent_at IS NOT NULL)", name: "researches_required_fields_when_sent"
     t.check_constraint "r_status IN (0, 2, 3)", name: "researches_valid_r_status"
   end
@@ -123,6 +127,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_082341) do
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["user_code"], name: "index_users_on_user_code", unique: true
+    t.check_constraint "length(name) <= 20", name: "users_name_length"
+    t.check_constraint "length(user_code) BETWEEN 4 AND 20", name: "users_user_code_length"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

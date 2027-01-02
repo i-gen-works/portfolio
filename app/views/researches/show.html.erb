@@ -1,43 +1,72 @@
-<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">リサーチの詳細</h1>
+<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">
+  リサーチの詳細
+</h1>
 
 <div class="container">
-  <h2 class="fs-4 fw-bold border-start border-primary border-4 ps-3 py-2 mb-4 text-break">
+
+  <%# リサーチ一覧に戻るボタン %>
+  <div class="text-end mb-4">
+    <%= link_to researches_path, class: "btn btn-outline-secondary" do%>
+      <i class="bi bi-arrow-left me-2", aria-hidden="true"></i>
+      一覧に戻る
+    <% end %>
+  </div>
+
+  <%# リサーチ名 %>
+  <h2 class="fs-4 fw-bold border-start
+    border-primary border-4 ps-3 py-2 mb-4 text-break">
     <%= @research.title %>
   </h2>
 
-  <%# 依頼者のみ表示（編集・削除・完了ボタン） %>
+  <%# ボタンの表示 %>
   <% if @research.user_id == current_user.id %>
+    
+    <%# 編集・削除・完了ボタン（依頼者のみ表示） %>
     <%= render "show_requester_actions",
         research: @research,
         favorited: @favorited %>
 
-  <%# 回答者のみ表示（確認ボタン） %>
   <% else %>
+
+    <%# 依頼内容確認ボタン（回答者のみ表示） %>
     <%= render "show_respondent_confirm_button",
         research: @research,
         research_recipient: @research_recipient %>
+
   <% end %>
 
-  <%# 依頼者・回答者双方に表示（リサーチの詳細） %>
+  <%# リサーチ内容の詳細テーブル %>
   <div class="table-responsive">
-    <table class="table table-bordered align-middle fs-6 mt-3 show-request-table">
+    <table class="table table-bordered
+      align-middle fs-6 mt-3 show-request-table">
+
       <tbody>
+
+        <%# 依頼者・回答者双方に表示 %>
         <%= render "show_research_rows",
             research: @research %>
 
-        <%# 回答者のみ表示（回答状況・回答率）%>
         <% if @research_recipient.present? %>
+
+          <%# 回答状況・回答率（回答者のみ表示）%>
           <%= render "show_respondent_rows",
               research_recipient: @research_recipient,
               answer_rate: @answer_rate %>
+
         <% end %>
       </tbody>
     </table>
   </div>
 
-  <%# 依頼者のみ表示（一括ダウンロードボタン・回答率・回答状況一覧） %>
+  <%# 依頼者のみ表示 %>
   <% if @research.user_id == current_user.id %>
-    <h3 class="fs-5 fw-bold border-bottom border-primary pb-2 mt-5 mb-4">回答状況</h3>
+
+    <h3 class="fs-5 fw-bold border-bottom
+      border-primary pb-2 mt-5 mb-4">
+      回答状況
+    </h3>
+
+    <%# 一括ダウンロードボタン・回答率・回答状況一覧 %>
     <%= render "show_requester_answers",
         research: @research,
         research_recipients: @research_recipients,
@@ -46,10 +75,13 @@
         answer_rate: @answer_rate,
         has_answer_files: @has_answer_files %>
 
-  <%# 回答者のみ表示（回答ボタン・回答状況） %>
+  <%# 回答者のみ表示 %>
   <% else %>
+
+    <%# 回答ボタン・回答状況 %>
     <%= render "show_respondent_answer",
         research: @research,
         research_recipient: @research_recipient %>
+
   <% end %>
 </div>

@@ -1,6 +1,10 @@
 <% unless research.draft? %>
-  <div id="favorite_button_<%= research.id %>" class="favorite_button">
 
+  <%# Turbo Stream実行のためにidを指定 %>
+  <div id="favorite_button_<%= research.id %>"
+    class="favorite_button">
+
+    <%# お気に入りボタン%>
     <%= button_to research_favorite_path(research),
         method: favorited ? :delete : :post,
         params: index_params.merge(source: source),
@@ -17,7 +21,9 @@
         "bi-star-fill text-warning fs-4": favorited,
         "bi-star text-secondary fs-4": !favorited
       ) %>" aria-hidden="true"></i>
+
       <span>お気に入り登録</span>
+
     <% end %>
   </div>
 <% end %>

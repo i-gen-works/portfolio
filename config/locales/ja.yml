@@ -1,4 +1,9 @@
 ja:
+  devise:
+    mailer:
+      reset_password_instructions:
+        subject: "【Simple_Research】パスワード再設定のご案内"
+
   activerecord:
     models:
       user: ユーザー
@@ -6,6 +11,9 @@ ja:
       research_recipient: 回答者
       answer: 回答
       user_contact: 登録ユーザー
+      group: グループ
+      group_member: グループメンバー
+      favorite: お気に入り
 
     attributes:
       user:
@@ -17,6 +25,8 @@ ja:
         current_password: 現在のパスワード
 
       research:
+        user: 依頼者
+        user_id: 依頼者
         title: タイトル
         body: 依頼本文
         deadline: 回答期限
@@ -44,7 +54,24 @@ ja:
         user_id: ユーザー
         contact: 登録ユーザー
         contact_id: 登録ユーザー
-      
+
+      group:
+        name: グループ名
+        user: ユーザー
+        user_id: ユーザー
+
+      group_member:
+        group: グループ
+        group_id: グループ
+        user_contact: 登録ユーザー
+        user_contact_id: 登録ユーザー
+
+      favorite:
+        user: ユーザー
+        user_id: ユーザー
+        research: リサーチ
+        research_id: リサーチ
+
     errors:
       models:
         user_contact:

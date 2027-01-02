@@ -1,0 +1,95 @@
+<div class="modal fade"
+      id="indexModal"
+      tabindex="-1"
+      aria-labelledby="indexModalLabel"
+      aria-hidden="true">
+
+  <%# 特徴1 %>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="indexModalLabel">
+          一覧画面
+        </h2>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="閉じる">
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <%= image_tag "index.png",
+            class: "d-block w-100",
+            alt: "一覧画面の拡大表示" %>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%# 特徴2 %>
+<div class="modal fade"
+      id="newModal"
+      tabindex="-1"
+      aria-labelledby="newModalLabel"
+      aria-hidden="true">
+
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="newModalLabel">
+          新規作成画面
+        </h2>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="閉じる">
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <%= image_tag "new.png",
+            class: "d-block w-100",
+            alt: "新規作成画面の拡大表示" %>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%# 特徴3 %>
+<div class="modal fade"
+      id="showModal"
+      tabindex="-1"
+      aria-labelledby="showModalLabel"
+      aria-hidden="true">
+
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="showModalLabel">
+          詳細画面
+        </h2>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="閉じる">
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <%= image_tag "show.png",
+            class: "d-block w-100",
+            alt: "詳細画面の拡大表示" %>
+      </div>
+
+    </div>
+  </div>
+</div>

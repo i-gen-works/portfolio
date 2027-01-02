@@ -1,15 +1,23 @@
-<% if resource.errors.any? %>
-  <div id="error_explanation" data-turbo-temporary>
-    <h2>
+<%# エラーメッセージの表示 %>
+<% if user.errors.any? %>
+  <div class="alert alert-danger"
+       role="alert"
+       data-turbo-temporary>
+
+    <h2 class="fs-5">
+      <i class="bi bi-exclamation-triangle-fill me-2"
+         aria-hidden="true"></i>
       <%= I18n.t("errors.messages.not_saved",
-                 count: resource.errors.count,
-                 resource: resource.class.model_name.human.downcase)
+                 count: user.errors.count,
+                 resource: user.class.model_name.human.downcase)
        %>
     </h2>
-    <ul>
-      <% resource.errors.full_messages.each do |message| %>
+
+    <ul class="mb-0">
+      <% user.errors.full_messages.each do |message| %>
         <li><%= message %></li>
       <% end %>
     </ul>
+
   </div>
 <% end %>

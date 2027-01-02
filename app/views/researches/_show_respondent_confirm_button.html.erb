@@ -1,4 +1,10 @@
-<div class="d-flex justify-content-end align-items-center flex-wrap gap-2 my-4">
+<div class="d-flex justify-content-end
+  align-items-center flex-wrap gap-2 my-4">
+
+  <%#
+      ・依頼内容確認ボタン
+      ・既に押下済み、回答済み、回答不能のいずれかの場合は無効化
+  %>
   <%= button_to confirm_research_research_recipient_path(research, research_recipient),
       method: :patch,
       form: {
@@ -8,9 +14,9 @@
       disabled:
         research_recipient.confirmed_at.present? ||
         research_recipient.answered? ||
-        research.completed? do %>
-
-    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
-    依頼者へ確認通知
+        !research.answerable? do %>
+    <i class="bi bi-check-circle me-1"
+      aria-hidden="true"></i>
+    確認完了
   <% end %>
 </div>

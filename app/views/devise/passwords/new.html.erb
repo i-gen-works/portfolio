@@ -1,16 +1,54 @@
-<h2>Forgot your password?</h2>
+<div class="mt-5 mb-5 sign-page">
+  <div class="border shadow sign-card">
 
-<%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
+    <h1 class="fs-4 text-center">
+      パスワードをお忘れですか？
+    </h1>
 
-  <div class="field">
-    <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
+    <hr class="my-4">
+
+    <%= form_with model: @user,
+        url: user_password_path,
+        method: :post do |f| %>
+
+        <%# エラーメッセージの表示 %>
+        <%= render "devise/shared/error_messages", user: @user %>
+
+        <%# メールアドレスの入力 %>
+        <div class="mt-3">
+          <%= f.label :email,
+              class: "form-label" %>
+
+          <%= f.email_field :email,
+              class: "form-control",
+              autofocus: true,
+              autocomplete: "email",
+              aria: { describedby: "email-help" } %>
+
+          <div id="email-help" class="form-text">
+            <ul class="mb-0 small">
+              <li>現在登録しているメールアドレスを入力してください。</li>
+            </ul>
+          </div>
+
+        </div>
+
+        <%# パスワード再設定メールの送信依頼 %>
+        <div class="mt-4">
+          <%= f.submit "パスワード再設定メールを送信",
+              class: "btn btn-outline-secondary w-100" %>
+        </div>
+
+    <% end %>
+
+    <%# トップページへのリンク %>
+    <div class="mt-4 text-center">
+      <%= link_to root_path,
+          class: "text-secondary text-decoration-none" do %>
+        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        トップページに戻る
+      <% end %>
+    </div>
+
   </div>
-
-  <div class="actions">
-    <%= f.submit "Send me password reset instructions" %>
-  </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
+</div>

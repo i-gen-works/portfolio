@@ -193,6 +193,7 @@ class ResearchesController < ApplicationController
 
   def show
     if @research.user_id == current_user.id
+
       # 回答者一覧の取得（添付ファイル関連情報も取得）
       @research_recipients = @research.research_recipients
                                       .includes(:user, answer: { files_attachments: :blob })
@@ -218,9 +219,7 @@ class ResearchesController < ApplicationController
       @answered_count = @research.research_recipients.answered.count
     end
 
-    @favorited = current_user.favorites.exists?(
-      research_id: @research.id
-    )
+    @favorited = current_user.favorites.exists?(research_id: @research.id)
 
     # 回答率の計算
     # 0除算の除外の場合、0%とする

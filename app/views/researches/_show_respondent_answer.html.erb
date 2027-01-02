@@ -1,5 +1,6 @@
 <% if research_recipient.present? %>
-  <%# 回答済み、または、回答不可の場合は無効化 %>
+
+  <%# 回答済または回答不可の場合は無効化 %>
   <div class="mt-4">
     <%= link_to new_research_research_recipient_answer_path(research, research_recipient),
         class: class_names(
@@ -11,30 +12,45 @@
     <% end %>
   </div>
 
-  <h3 class="fs-5 fw-bold border-bottom border-primary pb-2 mt-5 mb-4">回答状況</h3>
+  <h3 class="fs-5 fw-bold border-bottom
+    border-primary pb-2 mt-5 mb-4">
+    回答状況
+  </h3>
 
   <%# 自身の回答情報 %>
   <div class="mt-3 mb-5">
+
+    <%# 回答情報の変数定義 %>
     <% answer = research_recipient.answer %>
 
     <div class="card">
       <div class="card-body">
+
+        <%# 回答済の場合 %>
         <% if answer.present? %>
+
+          <%# 回答内容の表示 %>
           <%= render "show_answer_content",
               answer: answer %>
 
           <hr>
+
           <div class="small text-secondary">
+
+            <%# 回答日時 %>
             <div>
               回答日時：
               <%= answer.created_at.strftime("%Y年%m月%d日 %H時%M分") %>
             </div>
 
+            <%# 依頼者による回答内容確認日時 %>
             <div>
               依頼者の確認：
               <%= answer.confirmed_at&.strftime("%Y年%m月%d日 %H時%M分") || "未確認" %>
             </div>
           </div>
+        
+        <%# 未回答の場合 %>
         <% else %>
           <p class="text-secondary mb-2">
             未回答

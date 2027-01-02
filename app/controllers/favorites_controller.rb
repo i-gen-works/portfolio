@@ -3,10 +3,13 @@ class FavoritesController < ApplicationController
   before_action :set_research, only: [ :create, :destroy ]
 
   def create
+    # ログインユーザーがお気に入りを登録済みの場合は見つける
+    # ログインユーザーがお気に入りを登録済みでない場合は作成する
     current_user.favorites.find_or_create_by!(
       research: @research
     )
 
+    # お気に入り登録成功時のレスポンスを返す
     respond_favorite(true)
 
   rescue ActiveRecord::RecordNotUnique
@@ -21,18 +24,23 @@ class FavoritesController < ApplicationController
   end
 
   def destroy
+    # ログインユーザーのお気に入り登録を見つける
     favorite =current_user.favorites.find_by(
       research_id: @research.id
     )
 
+    # お気に入りを削除する
     favorite&.destroy!
 
+    # お気に入り削除成功時のレスポンスを返す
     respond_favorite(false)
   end
 
   private
 
+  # 対象リサーチの設定
   def set_research
+    # リサーチIDの妥当性確認
     unless valid_id?(params[:research_id])
       raise ActiveRecord::RecordNotFound
     end
@@ -40,6 +48,7 @@ class FavoritesController < ApplicationController
     @research =Research.where.not(r_status: :draft)
                        .find(params[:research_id])
 
+    # リサーチの依頼者または回答者でない場合はアクセスを拒否
     unless @research.user_id == current_user.id ||
            @research.research_recipients.exists?(
             user_id: current_user.id
@@ -48,7 +57,9 @@ class FavoritesController < ApplicationController
     end
   end
 
+  # お気に入り登録・削除後のレスポンスを返す
   def respond_favorite(favorited)
+    # 一覧画面での処理
     if params[:source] == "index" &&
        params[:role] == "favorite"
 
@@ -62,6 +73,8 @@ class FavoritesController < ApplicationController
        return
     end
 
+    # Turbo StreamとHTMLの両方に対応するレスポンスを返す
+    # Turbo Streamではお気に入りボタンの部分テンプレートを置き換える
     respond_to do |format|
       format.turbo_stream do
         render turbo_stream: turbo_stream.replace(
@@ -76,6 +89,7 @@ class FavoritesController < ApplicationController
         )
       end
 
+      # HTML形式のリクエストに対しては、リダイレクトを行う
       format.html do
         if params[:source] == "show"
           redirect_to research_path(@research), status: :see_other
@@ -86,6 +100,7 @@ class FavoritesController < ApplicationController
     end
   end
 
+  # 一覧画面表示のためのパラメータ
   def index_params
     params.permit(:role, :filter, :sort, :search, :page).to_h
   end
