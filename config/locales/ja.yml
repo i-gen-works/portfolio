@@ -1,4 +1,9 @@
 ja:
+  devise:
+    mailer:
+      reset_password_instructions:
+        subject: "【Simple_Research】パスワード再設定のご案内"
+
   activerecord:
     models:
       user: ユーザー
