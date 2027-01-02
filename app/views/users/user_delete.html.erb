@@ -1,0 +1,51 @@
+<h1 class="fs-5 text-secondary my-5 mx-3 mx-md-4">
+  アカウントの削除
+</h1>
+
+<div class="container mt-3 d-flex
+  justify-content-center align-items-center">
+
+  <%= form_with model: @user,
+      url: user_registration_path,
+      method: :delete,
+      local: true,
+      data: { turbo_confirm: "本当に削除しますか？"} do |f| %>
+    
+    <%# エラーメッセージの表示 %>
+    <%= render "devise/shared/error_messages", user: @user %>
+
+    <%= f.label :current_password,
+        "現在のパスワード",
+        class: "form-label" %>
+
+    <%# 現在のパスワードの入力 %>
+    <%= f.password_field :current_password,
+        class: "form-control",
+        autocomplete: "current-password",
+        required: true,
+        aria:  { describedby: "current-password-help" }%>
+
+    <%# アカウント情報を削除する場合は、現在のパスワードを要求 %>
+    <div id="current-password-help" class="form-text">
+      アカウント情報を削除する場合は、現在のパスワードを入力してください。
+    </div>
+      
+    <div class="d-flex justify-content-center gap-3 mt-4">
+
+      <%# アカウント削除ボタン %>
+      <%= f.button type:"submit",
+          class: "btn btn-outline-danger" do %>
+        <i class="bi bi-person-fill-x" aria-hidden="true"></i>
+        アカウントを削除する
+      <% end %>
+
+      <%# キャンセルボタン %>
+      <%= link_to user_path(@user),
+          class: "btn btn-outline-secondary" do %>
+        <i class="bi bi-x-circle me-2" aria-hidden="true"></i>
+        キャンセル
+      <% end %>
+    </div>
+
+  <% end %>
+</div>
